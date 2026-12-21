@@ -256,8 +256,8 @@ def test_static_and_seo():
     third = (ROOT / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
-    check('rel="canonical" href="https://2chil.github.io/WaveOrbit/"' in index, "index canonical URL")
-    check('property="og:image" content="https://2chil.github.io/WaveOrbit/assets/og-image.png"' in index, "index OG image")
+    check('rel="canonical" href="https://runlocaltools.com/WaveOrbit/"' in index, "index canonical URL")
+    check('property="og:image" content="https://runlocaltools.com/WaveOrbit/assets/og-image.png"' in index, "index OG image")
     check("twitter:card" in index and 'name="description"' in index, "index description + twitter card")
     check('id="proof"' in index and "zero uploads" in index.lower(), "privacy-proof section present")
     check('id="pro"' in index and "Coming soon" in index and "$9" in index, "Pro $9 coming-soon section present")
@@ -295,20 +295,20 @@ def test_static_and_seo():
         all_have_answers = False
     check(faq_n == 15 and all_have_answers, "faq.html JSON-LD FAQPage with 15 Q&As", f"n={faq_n}")
     check(faq.count('class="faq-item"') == 15, "faq.html renders 15 visible FAQ items", str(faq.count('class="faq-item"')))
-    check('rel="canonical" href="https://2chil.github.io/WaveOrbit/faq.html"' in faq, "faq canonical")
+    check('rel="canonical" href="https://runlocaltools.com/WaveOrbit/faq.html"' in faq, "faq canonical")
     check("About WaveOrbit" in about and "transformers.js" in about and "MIT" in about, "about page content")
     check("Privacy Policy" in privacy and "Cache Storage" in privacy and "transformers-cache" in privacy and "No cookies" in privacy.replace("no cookies", "No cookies"),
           "privacy page content (cache storage, no cookies)")
     check("huggingface.co" in privacy and "localStorage" in privacy, "privacy lists network destinations + localStorage statement")
     check('name="robots" content="noindex"' in nf and 'href="index.html#tool"' in nf, "404 page noindex + link back")
-    check("Sitemap: https://2chil.github.io/WaveOrbit/sitemap.xml" in robots, "robots.txt points to sitemap")
+    check("Sitemap: https://runlocaltools.com/WaveOrbit/sitemap.xml" in robots, "robots.txt points to sitemap")
     locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
-    check(locs == ["https://2chil.github.io/WaveOrbit/", "https://2chil.github.io/WaveOrbit/faq.html",
-                   "https://2chil.github.io/WaveOrbit/about.html", "https://2chil.github.io/WaveOrbit/privacy.html"],
+    check(locs == ["https://runlocaltools.com/WaveOrbit/", "https://runlocaltools.com/WaveOrbit/faq.html",
+                   "https://runlocaltools.com/WaveOrbit/about.html", "https://runlocaltools.com/WaveOrbit/privacy.html"],
           "sitemap.xml has the 4 canonical URLs", ", ".join(locs))
     check("OpenAI Whisper" in third and "Apache License 2.0" in third and "onnxruntime-web" in third and "MIT" in third,
           "THIRD_PARTY_LICENSES covers Whisper / transformers.js / ONNX Runtime Web")
-    check("https://2chil.github.io/WaveOrbit/" in readme and "python3 -m http.server" in readme, "README has live URL + local run")
+    check("https://runlocaltools.com/WaveOrbit/" in readme and "python3 -m http.server" in readme, "README has live URL + local run")
 
     # internal links resolve
     broken = []

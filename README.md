@@ -1,6 +1,6 @@
 # WaveOrbit — Local Audio & Video Transcription in the Browser
 
-**Live:** https://2chil.github.io/WaveOrbit/ · **Repo:** https://github.com/2chil/WaveOrbit
+**Live:** https://runlocaltools.com/WaveOrbit/ · **Repo:** https://github.com/2chil/WaveOrbit
 
 WaveOrbit turns audio and video files into timestamped text and subtitles (TXT, SRT, VTT) with OpenAI Whisper running **100% inside the browser**. No upload, no sign-up, no minute limits, no watermark.
 
@@ -68,8 +68,10 @@ The E2E suite drives the real UI with real speech fixtures: actual transcription
 
 ## Deployment
 
-GitHub Pages, branch `main`, folder `/(root)` → https://2chil.github.io/WaveOrbit/
+GitHub Pages, branch `main`, folder `/(root)` → https://runlocaltools.com/WaveOrbit/
+
+The repository lives at https://github.com/2chil/WaveOrbit. Because the `2chil` GitHub Pages account uses the custom domain `runlocaltools.com`, the legacy URL `https://2chil.github.io/WaveOrbit/` 301-redirects to `https://runlocaltools.com/WaveOrbit/` (the canonical URLs in this site point to the custom-domain path).
 
 ## Privacy
 
-See [privacy.html](https://2chil.github.io/WaveOrbit/privacy.html): no uploads, no accounts, no cookies, no analytics. The only things stored on the device are the cached Whisper model files (Cache Storage) and the browser’s normal HTTP cache.
+See [privacy.html](https://runlocaltools.com/WaveOrbit/privacy.html): no uploads, no accounts, no cookies, no analytics. The only things stored on the device are the cached Whisper model files (Cache Storage) and the browser’s normal HTTP cache.

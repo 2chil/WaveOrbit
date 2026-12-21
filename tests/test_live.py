@@ -23,7 +23,7 @@ from urllib.parse import urlparse
 warnings.filterwarnings("ignore")
 from playwright.async_api import async_playwright
 
-BASE = "https://2chil.github.io/WaveOrbit/"
+BASE = "https://runlocaltools.com/WaveOrbit/"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures"
 SHOTS = ROOT.parent / "screenshots"
@@ -64,7 +64,7 @@ def section(name):
 
 def allowed_host(netloc):
     host = netloc.split(":")[0].lower()
-    return host == "2chil.github.io" or host == "huggingface.co" or host.endswith(".hf.co")
+    return host == "runlocaltools.com" or host == "huggingface.co" or host.endswith(".hf.co")
 
 
 def wire(page, tag):
@@ -150,8 +150,8 @@ def test_http():
         "faq.html": b"Frequently asked questions",
         "about.html": b"About WaveOrbit",
         "privacy.html": b"Privacy Policy",
-        "robots.txt": b"Sitemap: https://2chil.github.io/WaveOrbit/sitemap.xml",
-        "sitemap.xml": b"https://2chil.github.io/WaveOrbit/faq.html",
+        "robots.txt": b"Sitemap: https://runlocaltools.com/WaveOrbit/sitemap.xml",
+        "sitemap.xml": b"https://runlocaltools.com/WaveOrbit/faq.html",
         "THIRD_PARTY_LICENSES.md": b"OpenAI Whisper",
         "README.md": b"WaveOrbit",
         "assets/app.js": b"pipeline(",
@@ -181,9 +181,23 @@ def test_http():
 
     status, sm = http_get(BASE + "sitemap.xml")
     locs = re.findall(r"<loc>(.*?)</loc>", sm.decode("utf-8", "ignore"))
-    check(locs == ["https://2chil.github.io/WaveOrbit/", "https://2chil.github.io/WaveOrbit/faq.html",
-                   "https://2chil.github.io/WaveOrbit/about.html", "https://2chil.github.io/WaveOrbit/privacy.html"],
+    check(locs == ["https://runlocaltools.com/WaveOrbit/", "https://runlocaltools.com/WaveOrbit/faq.html",
+                   "https://runlocaltools.com/WaveOrbit/about.html", "https://runlocaltools.com/WaveOrbit/privacy.html"],
           "live sitemap.xml lists the 4 URLs", ", ".join(locs))
+    # the old GitHub Pages URL redirects to the custom domain path
+    class _NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    opener = urllib.request.build_opener(_NoRedirect)
+    try:
+        r = opener.open(urllib.request.Request("https://2chil.github.io/WaveOrbit/", method="HEAD"), timeout=20)
+        old_status, old_loc = r.status, r.headers.get("Location")
+    except urllib.error.HTTPError as e:
+        old_status, old_loc = e.code, e.headers.get("Location")
+    except Exception as e:  # noqa
+        old_status, old_loc = 0, str(e)
+    check(old_status == 301 and old_loc and old_loc.rstrip("/") == "https://runlocaltools.com/WaveOrbit",
+          "legacy 2chil.github.io/WaveOrbit/ 301-redirects to runlocaltools.com/WaveOrbit/", f"{old_status} {old_loc}")
 
 
 async def main():
@@ -191,7 +205,7 @@ async def main():
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(headless=True, args=["--no-sandbox"])
         ctx = await browser.new_context(locale="en-US", viewport={"width": 1360, "height": 950}, accept_downloads=True)
-        await ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin="https://2chil.github.io")
+        await ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin="https://runlocaltools.com")
         await ctx.add_init_script("delete Navigator.prototype.gpu; Object.defineProperty(navigator, 'gpu', {get: () => undefined});")
         page = await ctx.new_page()
         wire(page, "live")
@@ -319,7 +333,7 @@ async def main():
     check(len(non_get) == 0, "zero non-GET requests (no uploads)", str([(r["method"], r["url"][:80]) for r in non_get[:3]]))
     check(not any(r["post"] for r in requests_log), "zero request bodies")
     bad_hosts = sorted(set(r["host"] for r in requests_log if not allowed_host(r["host"])))
-    check(not bad_hosts, "only allowed hosts contacted (2chil.github.io, huggingface.co, *.hf.co)", str(bad_hosts))
+    check(not bad_hosts, "only allowed hosts contacted (runlocaltools.com, huggingface.co, *.hf.co)", str(bad_hosts))
     named = [r["url"] for r in requests_log if re.search(r"sample-|fixtures|\.wav|\.mp3", r["url"], re.I)]
     check(not named, "no request URL mentions a fixture/audio file", str(named[:2]))
     hosts = sorted(set(urlparse(r["url"]).netloc for r in requests_log if r["host"]))
