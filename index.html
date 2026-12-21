@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WaveOrbit — Free Local Audio &amp; Video Transcription in Your Browser (No Upload)</title>
+<meta name="description" content="Transcribe audio and video to text and SRT/VTT subtitles with Whisper running 100% in your browser. No upload, no sign-up, no minute limits, no watermark. 99 languages." />
+<link rel="canonical" href="https://2chil.github.io/WaveOrbit/" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#070b16" />
+<meta property="og:site_name" content="WaveOrbit" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="WaveOrbit — Free Local Audio &amp; Video Transcription in Your Browser" />
+<meta property="og:description" content="Transcribe audio and video to text and SRT/VTT subtitles with Whisper running 100% in your browser. No upload, no sign-up, no minute limits, no watermark. 99 languages." />
+<meta property="og:url" content="https://2chil.github.io/WaveOrbit/" />
+<meta property="og:image" content="https://2chil.github.io/WaveOrbit/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="WaveOrbit — Free Local Audio &amp; Video Transcription in Your Browser" />
+<meta name="twitter:description" content="Transcribe audio and video to text and SRT/VTT subtitles with Whisper running 100% in your browser. No upload, no sign-up, no minute limits, no watermark. 99 languages." />
+<meta name="twitter:image" content="https://2chil.github.io/WaveOrbit/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "WaveOrbit",
+      "url": "https://2chil.github.io/WaveOrbit/",
+      "description": "Free in-browser audio & video transcription with Whisper — nothing is uploaded."
+    },
+    {
+      "@type": "WebApplication",
+      "name": "WaveOrbit — Local Audio & Video Transcription",
+      "url": "https://2chil.github.io/WaveOrbit/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Modern browser with WebAssembly; WebGPU recommended for speed (Chrome, Edge, Safari, Firefox)",
+      "offers": [
+        {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "name": "Free"
+        },
+        {
+          "@type": "Offer",
+          "name": "WaveOrbit Pro — Lifetime License (planned)",
+          "price": "9",
+          "priceCurrency": "USD"
+        }
+      ],
+      "featureList": [
+        "100% in-browser audio & video transcription with OpenAI Whisper — no file upload",
+        "MP3, WAV, M4A, OGG, FLAC, WebM, MP4 and MOV input, decoded to 16 kHz mono locally",
+        "Whisper Tiny and Base models (ONNX) running on WebGPU with WebAssembly fallback",
+        "One-time model download with progress and browser caching",
+        "99 languages with automatic detection and translate-to-English option",
+        "Timestamped transcript preview with editable segments",
+        "TXT, SRT and VTT download and clipboard copy",
+        "Five-language interface: English, Korean, Japanese, Spanish, German",
+        "No sign-up, no minute limits, no watermark"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is WaveOrbit really free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Transcribing audio and video, editing the text and exporting TXT, SRT or VTT are free and unlimited, with no sign-up and no watermark. Everything runs on your own device, so there is no server cost per file."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my recordings uploaded to a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Your file is decoded and transcribed entirely inside your browser tab using open-source libraries served by this site (transformers.js and ONNX Runtime Web). There is no upload endpoint — open the Network tab while you work and you will see nothing but static files and, once, the Whisper model from huggingface.co."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which file formats does it support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "MP3, WAV, M4A, OGG/Opus, FLAC, WebM, MP4 and MOV (and MKV where your browser can decode it), up to 500 MB. For videos, the audio track is extracted automatically and decoded to 16 kHz mono for Whisper."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which languages are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Whisper understands 99 languages, including Korean, Japanese, Chinese, English, Spanish, German, French, Portuguese and Hindi. Leave the language on Auto-detect, or pick the spoken language yourself for the best accuracy. You can also choose Translate to English to get an English transcript from any language."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How accurate is the transcription?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Whisper Tiny is quick and works well on clear speech; Base is noticeably better with accents, noise and technical words. Clean English or Korean speech is usually transcribed almost perfectly, but no speech recogniser is infallible — review names, numbers and important lines before publishing. A more accurate Small model is planned for Pro."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I get SRT or VTT subtitles?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every result comes as timestamped segments. Edit any line, then click Download SRT, Download VTT or Download TXT. SRT and VTT use the standard time format accepted by YouTube, Premiere, DaVinci Resolve and most players and editors."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body>
+<a class="visually-hidden" href="#tool">Skip to the transcription tool</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="WaveOrbit home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></span>
+      <span>Wave<em>Orbit</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="#how" data-i18n="nav_how">How it works</a>
+      <a href="#why" data-i18n="nav_why">Why WaveOrbit</a>
+      <a href="#pro" data-i18n="nav_pro">Pro</a>
+      <a href="faq.html" data-i18n="nav_faq">FAQ</a>
+      <a href="about.html" data-i18n="nav_about">About</a>
+      <a href="privacy.html" data-i18n="nav_privacy">Privacy</a>
+      <a href="#tool" class="nav-cta" data-i18n="nav_open">Transcribe a file</a>
+    </nav>
+    <div class="header-tools">
+      <select class="lang-select" id="langSelect" data-i18n-aria="lang_label" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ko">한국어</option>
+        <option value="ja">日本語</option>
+        <option value="es">Español</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow"><span class="dot"></span><span data-i18n="hero_eyebrow">100% On-Device Whisper · Nothing is uploaded</span></span>
+      <h1 data-i18n-html="hero_h1">Transcribe audio &amp; video <span class="grad">right in your browser</span></h1>
+      <p class="lead" data-i18n="hero_lead">Turn meetings, lectures, interviews and voice memos into timestamped text and SRT/VTT subtitles. Whisper runs on your own device — no upload, no sign-up, no minute limits, no watermark.</p>
+      <div class="trust-row" aria-label="Highlights">
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_no_upload">No Uploads</span></span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_langs">99 Languages</span></span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_subs">TXT · SRT · VTT</span></span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_unlimited">Free &amp; Unlimited</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" id="tool">
+    <div class="container">
+      <div class="tool-shell" id="toolShell">
+
+        <!-- IDLE -->
+        <div class="panel active" id="panelIdle">
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" data-i18n-aria="drop_title" aria-label="Drop an audio or video file here">
+            <div class="drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10"/><path d="m8 9 4 4 4-4"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg>
+            </div>
+            <h2 data-i18n="drop_title">Drop an audio or video file here</h2>
+            <p data-i18n="drop_sub">or choose a file from your device — the audio never leaves your browser.</p>
+            <div class="drop-actions">
+              <button type="button" class="btn-primary" id="chooseFileBtn" data-i18n="drop_choose">Choose file</button>
+            </div>
+            <p class="drop-note"><span data-i18n="drop_note">100% processed on your device · No upload · No account</span><br /><span data-i18n="drop_limit">MP3, WAV, M4A, OGG, FLAC, WebM, MP4, MOV · up to 500 MB</span></p>
+            <input type="file" id="fileInput" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.oga,.opus,.flac,.webm,.mp4,.mov,.mkv" hidden />
+          </div>
+          <div class="settings">
+            <div class="setting">
+              <span class="setting-label" data-i18n="set_model">Model</span>
+              <div class="model-toggle" role="group" aria-label="Whisper model">
+                <button type="button" class="model-opt active" id="modelTiny" data-model="tiny" aria-pressed="true">
+                  <span class="cached-badge" data-i18n="cached">Cached</span>
+                  <strong data-i18n="model_tiny">Tiny · fast</strong>
+                  <small data-i18n="model_tiny_sub">Quick notes &amp; short clips · ~45 MB one-time</small>
+                </button>
+                <button type="button" class="model-opt" id="modelBase" data-model="base" aria-pressed="false">
+                  <span class="cached-badge" data-i18n="cached">Cached</span>
+                  <strong data-i18n="model_base">Base · more accurate</strong>
+                  <small data-i18n="model_base_sub">Accents &amp; noise · ~81 MB one-time</small>
+                </button>
+              </div>
+            </div>
+            <div class="setting">
+              <label for="langSelectVoice" data-i18n="set_language">Spoken language</label>
+              <select id="langSelectVoice"></select>
+            </div>
+            <div class="setting">
+              <label for="taskSelect" data-i18n="set_task">Task</label>
+              <select id="taskSelect">
+                <option value="transcribe" data-i18n="task_transcribe">Transcribe · original language</option>
+                <option value="translate" data-i18n="task_translate">Translate to English</option>
+              </select>
+            </div>
+          </div>
+          <p class="engine-line" id="engineLine"></p>
+        </div>
+
+        <!-- PROCESSING -->
+        <div class="panel" id="panelProcessing" aria-live="polite">
+          <div class="proc-wrap">
+            <div class="proc-head">
+              <div>
+                <div class="proc-title" data-i18n="proc_title">Transcribing on your device…</div>
+                <div class="proc-file" id="procFile"></div>
+              </div>
+              <button type="button" class="btn-ghost" id="btnCancel" data-i18n="cancel">Cancel</button>
+            </div>
+            <div class="proc-steps">
+              <div class="step" id="stepDecode" data-state="pending">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                  <div class="step-row"><span data-i18n="step_decode">Decoding audio to 16 kHz mono</span><span class="step-meta"></span></div>
+                  <div class="progress-track" aria-hidden="true"><div class="progress-fill indeterminate"></div></div>
+                </div>
+              </div>
+              <div class="step" id="stepModel" data-state="pending" data-progress="true">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                  <div class="step-row"><span id="stepModelLabel" data-i18n-html="step_model">Loading the Whisper model <small>(one-time download, cached after)</small></span><span class="step-meta"></span></div>
+                  <div class="progress-track" aria-hidden="true"><div class="progress-fill indeterminate"></div></div>
+                </div>
+              </div>
+              <div class="step" id="stepDetect" data-state="pending">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                  <div class="step-row"><span data-i18n="step_detect">Detecting the spoken language</span><span class="step-meta"></span></div>
+                  <div class="progress-track" aria-hidden="true"><div class="progress-fill indeterminate"></div></div>
+                </div>
+              </div>
+              <div class="step" id="stepTranscribe" data-state="pending">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                  <div class="step-row"><span data-i18n="step_transcribe">Transcribing speech on your device</span><span class="step-meta"></span></div>
+                  <div class="progress-track" aria-hidden="true"><div class="progress-fill indeterminate"></div></div>
+                </div>
+              </div>
+            </div>
+            <p class="proc-note" data-i18n="proc_note">Everything runs inside your browser — your audio is never uploaded.</p>
+          </div>
+        </div>
+
+        <!-- RESULT -->
+        <div class="panel" id="panelResult">
+          <div class="result-wrap">
+            <div class="result-head">
+              <div>
+                <div class="result-title"><span class="ok-dot" aria-hidden="true"></span><span id="resultTitle" data-i18n="result_title">Transcription complete</span></div>
+                <div class="result-meta" id="resultMeta"></div>
+              </div>
+              <button type="button" class="btn-ghost" id="btnNew" data-i18n="btn_new">New file</button>
+            </div>
+            <div class="result-stats" id="resultStats"></div>
+            <div class="seg-head"><span class="seg-label" data-i18n="seg_label">Timestamped transcript — edit any line before exporting</span></div>
+            <div class="seg-list" id="segList"></div>
+            <div class="result-actions">
+              <button type="button" class="btn-primary" id="btnDownloadTxt" data-i18n="btn_txt">Download TXT</button>
+              <button type="button" class="btn-secondary" id="btnDownloadSrt" data-i18n="btn_srt">Download SRT</button>
+              <button type="button" class="btn-secondary" id="btnDownloadVtt" data-i18n="btn_vtt">Download VTT</button>
+              <button type="button" class="btn-ghost" id="btnCopy" data-i18n="btn_copy">Copy text</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ERROR -->
+        <div class="panel" id="panelError" role="alert">
+          <div class="error-box">
+            <h3 id="errorTitle">Could not transcribe this file</h3>
+            <p id="errorMsg"></p>
+            <div class="dz-actions">
+              <button type="button" class="btn-primary" id="btnRetry" data-i18n="retry">Try again</button>
+              <button type="button" class="btn-ghost" id="btnErrorNew" data-i18n="choose_another">Choose another file</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="container">
+      <div class="kicker" data-i18n="how_kicker">How it works</div>
+      <h2 data-i18n="how_title">From audio to subtitles in three steps</h2>
+      <p class="section-lead" data-i18n="how_lead">No account, no upload, no watermark. Your file is decoded and transcribed entirely inside this browser tab.</p>
+      <div class="grid-3">
+        <div class="card">
+          <span class="num">1</span>
+          <h3 data-i18n="how1_t">Drop a file</h3>
+          <p data-i18n="how1_d">Pick any audio or video file — MP3, WAV, M4A, OGG, WebM, MP4 or MOV. The audio track is decoded to 16 kHz mono right here in your browser.</p>
+        </div>
+        <div class="card">
+          <span class="num">2</span>
+          <h3 data-i18n="how2_t">Whisper runs locally</h3>
+          <p data-i18n="how2_d">OpenAI’s Whisper model runs on your device with WebGPU (fast) or WebAssembly (fallback). The model is downloaded once (about 45 MB for Tiny) and cached for later visits.</p>
+        </div>
+        <div class="card">
+          <span class="num">3</span>
+          <h3 data-i18n="how3_t">Edit &amp; export</h3>
+          <p data-i18n="how3_d">Check the timestamped transcript, fix any line, then copy it or download TXT, SRT or VTT subtitles. Nothing is ever sent to a server.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="proof">
+    <div class="container">
+      <div class="kicker" data-i18n="proof_kicker">Privacy proof</div>
+      <h2 data-i18n="proof_title">See for yourself: zero uploads</h2>
+      <p class="section-lead" data-i18n="proof_lead">You don’t have to take our word for it — your browser’s Network tab shows exactly where every byte goes.</p>
+      <div class="grid-3" style="margin-bottom:18px;">
+        <div class="card">
+          <span class="num">1</span>
+          <h3 data-i18n="proof1_t">Open DevTools → Network</h3>
+          <p data-i18n="proof1_d">Press F12 (or ⌥⌘I on Mac) and open the Network tab before you choose a file.</p>
+        </div>
+        <div class="card">
+          <span class="num">2</span>
+          <h3 data-i18n="proof2_t">Drop your audio file</h3>
+          <p data-i18n="proof2_d">Watch the requests. Your recording is never sent anywhere: the only outside downloads are the Whisper model files from huggingface.co, once. The libraries are served by this site itself.</p>
+        </div>
+        <div class="card">
+          <span class="num">3</span>
+          <h3 data-i18n="proof3_t">Go offline and run it again</h3>
+          <p data-i18n="proof3_d">Once the model is cached, disconnect from the internet and transcribe another file — it still works. That is only possible because the processing happens on your device.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="cmp-table" style="min-width:560px;">
+          <thead><tr><th data-i18n="proof_item_head">Data</th><th data-i18n="proof_leave_head">What happens to it</th></tr></thead>
+          <tbody>
+            <tr><td data-i18n="proof_r1">Your audio / video file</td><td class="yes" data-i18n="proof_r1v">Never leaves this browser tab</td></tr>
+            <tr><td data-i18n="proof_r2">Your transcript</td><td data-i18n="proof_r2v">Stays in memory — saved to a file only when you click download</td></tr>
+            <tr><td data-i18n="proof_r3">Whisper model weights</td><td data-i18n="proof_r3v">Downloaded once from huggingface.co and cached in your browser (Cache Storage)</td></tr>
+            <tr><td data-i18n="proof_r4">Site libraries</td><td data-i18n="proof_r4v">transformers.js and ONNX Runtime Web, served by this site</td></tr>
+            <tr><td data-i18n="proof_r5">Accounts, cookies, analytics</td><td class="yes" data-i18n="proof_r5v">None</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="why">
+    <div class="container">
+      <div class="kicker" data-i18n="why_kicker">Why WaveOrbit</div>
+      <h2 data-i18n="why_title">The private alternative to Otter, Notta, TurboScribe &amp; VEED</h2>
+      <p class="section-lead" data-i18n="why_lead">Their free plans cap file imports or minutes, add watermarks — and upload your recording to their cloud. WaveOrbit doesn’t.</p>
+      <div class="table-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th data-i18n="cmp_feature">Free plan</th>
+              <th class="col-ours" data-i18n="cmp_ours">WaveOrbit</th>
+              <th data-i18n="cmp_otter">Otter.ai Basic</th>
+              <th data-i18n="cmp_notta">Notta Free</th>
+              <th data-i18n="cmp_turbo">TurboScribe Free</th>
+              <th data-i18n="cmp_veed">VEED Free</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="cmp_free">File &amp; minute limits</td>
+              <td class="col-ours yes" data-i18n="v_free_ours">Unlimited files · no minute cap</td>
+              <td data-i18n="v_free_otter">3 file imports lifetime · 30 min per file</td>
+              <td data-i18n="v_free_notta">3 min per conversation · 120 min/month</td>
+              <td data-i18n="v_free_turbo">3 transcripts/day · 30 min uploads, one at a time</td>
+              <td data-i18n="v_free_veed">10 min auto-subtitles/month</td>
+            </tr>
+            <tr>
+              <td data-i18n="cmp_wm">Watermark / export</td>
+              <td class="col-ours yes" data-i18n="v_wm_ours">None</td>
+              <td data-i18n="v_wm_otter">No watermark · TXT/MP3 export only</td>
+              <td data-i18n="v_wm_notta">Transcript export locked</td>
+              <td data-i18n="v_wm_turbo">Promo line in first subtitle (reported)</td>
+              <td data-i18n="v_wm_veed">Watermark on exports</td>
+            </tr>
+            <tr>
+              <td data-i18n="cmp_upload">Recording upload</td>
+              <td class="col-ours yes" data-i18n="v_up_ours">No — runs on your device</td>
+              <td data-i18n="v_up_otter">Uploaded to the cloud</td>
+              <td data-i18n="v_up_notta">Uploaded to the cloud</td>
+              <td data-i18n="v_up_turbo">Uploaded to the cloud</td>
+              <td data-i18n="v_up_veed">Uploaded to the cloud</td>
+            </tr>
+            <tr>
+              <td data-i18n="cmp_signup">Account required</td>
+              <td class="col-ours yes" data-i18n="v_su_ours">No</td>
+              <td data-i18n="v_su_otter">Yes</td>
+              <td data-i18n="v_su_notta">Yes</td>
+              <td data-i18n="v_su_turbo">Yes</td>
+              <td data-i18n="v_su_veed">Yes</td>
+            </tr>
+            <tr>
+              <td data-i18n="cmp_price">Paid plan</td>
+              <td class="col-ours" data-i18n="v_price_ours">Free · Pro $9 once (planned)</td>
+              <td data-i18n="v_price_otter">Pro $16.99/mo</td>
+              <td data-i18n="v_price_notta">Pro from $8.17/mo, billed yearly</td>
+              <td data-i18n="v_price_turbo">Unlimited $10/mo</td>
+              <td data-i18n="v_price_veed">Creator $25/mo</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note" data-i18n="cmp_note">Competitor limits are from their public pricing and help pages, checked December 2026 — they can change. WaveOrbit’s free tier has no minute or file cap; only your device’s memory and speed limit it.</p>
+      <div class="grid-4" style="margin-top:24px;">
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3 data-i18n="why1_t">Nothing is uploaded</h3>
+          <p data-i18n="why1_d">Your recording, transcript and even the file name stay inside this browser tab. There is no upload endpoint on this site.</p>
+        </div>
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h4l3-8 4 16 3-8h2"/></svg></div>
+          <h3 data-i18n="why2_t">No minute or file limits</h3>
+          <p data-i18n="why2_d">Otter’s free plan allows 3 lifetime file imports and Notta caps each conversation at 3 minutes. WaveOrbit has no quota — just your device’s speed and memory.</p>
+        </div>
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h10M7 15h6"/></svg></div>
+          <h3 data-i18n="why3_t">Subtitles ready to use</h3>
+          <p data-i18n="why3_d">Timestamped segments export to SRT and VTT for YouTube, Premiere, DaVinci Resolve or any player — plus a plain TXT transcript.</p>
+        </div>
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div>
+          <h3 data-i18n="why4_t">99 languages</h3>
+          <p data-i18n="why4_d">Korean, Japanese, Chinese, English, Spanish, German and 90+ more, auto-detected — with an option to translate any language into English.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pro">
+    <div class="container">
+      <div class="kicker" data-i18n="pro_kicker">Pro</div>
+      <h2><span data-i18n="pro_title">WaveOrbit Pro</span> <span class="badge-soon" data-i18n="pro_badge">Coming soon</span></h2>
+      <p class="section-lead" data-i18n="pro_lead">A one-time $9 upgrade for heavier workflows — planned for a future release. The free tool stays free and unlimited.</p>
+      <div class="pro-box">
+        <div>
+          <ul>
+            <li data-i18n="pro1">Batch queue: transcribe several files in a row and download them as one ZIP</li>
+            <li data-i18n="pro2">High-accuracy Small model (about 470 MB, cached locally)</li>
+            <li data-i18n="pro3">Word-level timestamps for karaoke-style captions</li>
+            <li data-i18n="pro4">DOCX and CSV export</li>
+          </ul>
+          <p class="small" style="margin-top: 14px;" data-i18n="pro_note">Pro is not on sale yet. There is no payment link on this page.</p>
+        </div>
+        <div style="text-align:center;">
+          <div class="price-tag">$9</div>
+          <p class="small">planned · one-time</p>
+          <a class="btn-secondary" href="faq.html" style="display:inline-block; margin-top:10px;" data-i18n="faq_cta">Read the FAQ</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="kicker" data-i18n="faq_kicker">FAQ</div>
+      <h2 data-i18n="faq_title">Frequently asked questions</h2>
+      <p class="section-lead" data-i18n="faq_lead">Everything about privacy, accuracy, formats and languages.</p>
+      <div class="faq-item"><h3 data-i18n="faq_q1">Is WaveOrbit really free?</h3><p data-i18n="faq_a1">Yes. Transcribing audio and video, editing the text and exporting TXT, SRT or VTT are free and unlimited, with no sign-up and no watermark. Everything runs on your own device, so there is no server cost per file.</p></div>
+      <div class="faq-item"><h3 data-i18n="faq_q2">Are my recordings uploaded to a server?</h3><p data-i18n="faq_a2">No. Your file is decoded and transcribed entirely inside your browser tab using open-source libraries served by this site (transformers.js and ONNX Runtime Web). There is no upload endpoint — open the Network tab while you work and you will see nothing but static files and, once, the Whisper model from huggingface.co.</p></div>
+      <div class="faq-item"><h3 data-i18n="faq_q3">Which file formats does it support?</h3><p data-i18n="faq_a3">MP3, WAV, M4A, OGG/Opus, FLAC, WebM, MP4 and MOV (and MKV where your browser can decode it), up to 500 MB. For videos, the audio track is extracted automatically and decoded to 16 kHz mono for Whisper.</p></div>
+      <div class="faq-item"><h3 data-i18n="faq_q4">Which languages are supported?</h3><p data-i18n="faq_a4">Whisper understands 99 languages, including Korean, Japanese, Chinese, English, Spanish, German, French, Portuguese and Hindi. Leave the language on Auto-detect, or pick the spoken language yourself for the best accuracy. You can also choose Translate to English to get an English transcript from any language.</p></div>
+      <div class="faq-item"><h3 data-i18n="faq_q5">How accurate is the transcription?</h3><p data-i18n="faq_a5">Whisper Tiny is quick and works well on clear speech; Base is noticeably better with accents, noise and technical words. Clean English or Korean speech is usually transcribed almost perfectly, but no speech recogniser is infallible — review names, numbers and important lines before publishing. A more accurate Small model is planned for Pro.</p></div>
+      <div class="faq-item"><h3 data-i18n="faq_q6">How do I get SRT or VTT subtitles?</h3><p data-i18n="faq_a6">Every result comes as timestamped segments. Edit any line, then click Download SRT, Download VTT or Download TXT. SRT and VTT use the standard time format accepted by YouTube, Premiere, DaVinci Resolve and most players and editors.</p></div>
+      <p style="margin-top:22px;"><a class="btn-secondary" href="faq.html">More questions →</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div><strong>WaveOrbit</strong> · <span data-i18n="footer_tagline">100% in your browser. No uploads, no accounts, no tracking.</span></div>
+    <div class="footer-links">
+      <a href="#tool" data-i18n="nav_open">Transcribe a file</a>
+      <a href="faq.html" data-i18n="footer_faq">FAQ</a>
+      <a href="about.html" data-i18n="footer_about">About</a>
+      <a href="privacy.html" data-i18n="footer_privacy">Privacy</a>
+      <a href="https://github.com/2chil/WaveOrbit" rel="noopener" data-i18n="footer_github">GitHub</a>
+    </div>
+    <div class="footer-credits">Whisper (MIT) · <a href="https://github.com/huggingface/transformers.js" rel="noopener">Transformers.js</a> (Apache-2.0) · <a href="https://onnxruntime.ai/docs/tutorials/web/" rel="noopener">ONNX Runtime Web</a> (MIT) · <a href="THIRD_PARTY_LICENSES.md">Licenses</a></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

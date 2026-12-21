@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>About — WaveOrbit Local Audio &amp; Video Transcription</title>
+<meta name="description" content="Why WaveOrbit exists, how Whisper runs entirely inside your browser with WebGPU or WebAssembly, which models it uses, and its honest limits." />
+<link rel="canonical" href="https://2chil.github.io/WaveOrbit/about.html" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#070b16" />
+<meta property="og:site_name" content="WaveOrbit" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="About — WaveOrbit Local Audio &amp; Video Transcription" />
+<meta property="og:description" content="Why WaveOrbit exists, how Whisper runs entirely inside your browser with WebGPU or WebAssembly, which models it uses, and its honest limits." />
+<meta property="og:url" content="https://2chil.github.io/WaveOrbit/about.html" />
+<meta property="og:image" content="https://2chil.github.io/WaveOrbit/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="About — WaveOrbit Local Audio &amp; Video Transcription" />
+<meta name="twitter:description" content="Why WaveOrbit exists, how Whisper runs entirely inside your browser with WebGPU or WebAssembly, which models it uses, and its honest limits." />
+<meta name="twitter:image" content="https://2chil.github.io/WaveOrbit/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  "name": "About WaveOrbit",
+  "url": "https://2chil.github.io/WaveOrbit/about.html",
+  "description": "WaveOrbit is a private, in-browser transcription tool powered by OpenAI Whisper — your recordings never leave your device.",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "WaveOrbit",
+    "url": "https://2chil.github.io/WaveOrbit/"
+  }
+}
+</script>
+</head>
+<body>
+<a class="visually-hidden" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="WaveOrbit home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></span>
+      <span>Wave<em>Orbit</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="index.html#tool" class="nav-cta">Transcribe a file</a>
+    </nav>
+  </div>
+</header>
+
+<main class="doc" id="content">
+  <div class="container-narrow">
+    <h1>About WaveOrbit</h1>
+    <p class="doc-lead">A private, in-browser transcription tool powered by OpenAI Whisper — built so your recordings never have to leave your device.</p>
+
+    <h2>Why WaveOrbit exists</h2>
+    <p>The popular free transcription services all follow the same pattern: upload your recording to their cloud, create an account, then hit a wall. Otter’s free plan allows three file imports for life and caps files at 30 minutes. Notta limits each conversation to three minutes. TurboScribe gives three files a day of up to 30 minutes. VEED watermarks free exports. For a team meeting, a therapy or medical note, a lecture or an interview, the upload itself is often the real blocker.</p>
+    <p>WaveOrbit removes the upload and the quota. The audio is decoded and transcribed inside your browser tab, the transcript is yours to edit and export as TXT, SRT or VTT, and nothing about your file is sent anywhere.</p>
+
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Decode.</strong> The browser’s Web Audio API decodes your MP3, WAV, M4A, OGG, FLAC, WebM, MP4 or MOV file — for videos, the audio track is extracted automatically — and resamples it to 16 kHz mono, the format Whisper expects.</li>
+      <li><strong>Load Whisper once.</strong> The model (OpenAI Whisper Tiny or Base, exported to ONNX by <a href="https://huggingface.co/onnx-community" rel="noopener">onnx-community</a>) is fetched once from huggingface.co and cached in your browser. Later visits load it from the cache.</li>
+      <li><strong>Run locally.</strong> <a href="https://github.com/huggingface/transformers.js" rel="noopener">Transformers.js</a> runs the model through <a href="https://onnxruntime.ai/docs/tutorials/web/" rel="noopener">ONNX Runtime Web</a> on WebGPU when your browser supports it (fast GPU inference) or falls back to WebAssembly on the CPU. Audio is processed in 30-second windows with a 5-second overlap to keep long recordings stable.</li>
+      <li><strong>Detect, transcribe, export.</strong> When the language is set to Auto-detect, WaveOrbit reads the most likely language token from one decoder step on the start-of-transcript token, then transcribes in that language (or translates to English if you choose that option). Results come back as timestamped segments you can edit, copy, or download as TXT, SRT and VTT.</li>
+    </ol>
+
+    <h2>Models and sizes</h2>
+    <table>
+      <thead><tr><th>Model</th><th>Download (WebAssembly q8)</th><th>Download (WebGPU fp16)</th><th>Best for</th></tr></thead>
+      <tbody>
+        <tr><td>Whisper Tiny</td><td>~45 MB</td><td>~81 MB</td><td>Quick notes, short clips, clear speech</td></tr>
+        <tr><td>Whisper Base</td><td>~81 MB</td><td>~150 MB</td><td>Accents, background noise, technical words</td></tr>
+      </tbody>
+    </table>
+    <p>The weights are served from <code>onnx-community/whisper-tiny</code> and <code>onnx-community/whisper-base</code> on Hugging Face (OpenAI Whisper, MIT licence). Files are cached in your browser’s Cache Storage under <code>transformers-cache</code>.</p>
+
+    <h2>Honest limits</h2>
+    <ul>
+      <li><strong>Speaker labels are not included.</strong> WaveOrbit does not yet know who said what; speaker diarization is outside this first version. Manual speaker tagging is on the roadmap.</li>
+      <li><strong>Accuracy depends on the model and the audio.</strong> Tiny is fast but mishears accents, names and technical terms more often; Base is better. No speech recogniser is perfect — review names, numbers and important lines before relying on a transcript.</li>
+      <li><strong>Speed depends on your device.</strong> WebGPU is much faster than WebAssembly on a CPU, which can be slower than real time for long recordings. Phones work for short clips but have less memory.</li>
+      <li><strong>Size limits.</strong> Single files can be up to 500 MB. Very long recordings are bounded by your device’s memory and by the browser’s ability to decode the file.</li>
+      <li><strong>No cloud history or sync.</strong> Nothing is stored on a server — which also means there is no transcript library across devices. Download what you want to keep.</li>
+    </ul>
+
+    <h2>Open source</h2>
+    <p>WaveOrbit is a static website with no backend. It is built entirely on open-source software released under commercial-use-friendly licences: OpenAI Whisper (MIT), Hugging Face Transformers.js (Apache-2.0) and ONNX Runtime Web (MIT). Full notices are in <a href="THIRD_PARTY_LICENSES.md">THIRD_PARTY_LICENSES.md</a>. The site source is available on <a href="https://github.com/2chil/WaveOrbit" rel="noopener">GitHub</a>.</p>
+
+    <h2>Feedback</h2>
+    <p>Found a bug or a format that does not decode? Open an issue on <a href="https://github.com/2chil/WaveOrbit/issues" rel="noopener">GitHub Issues</a> — please never attach a private recording, just describe the file type and what happened.</p>
+
+    <p style="margin-top:28px;"><a class="btn-primary" href="index.html#tool" style="display:inline-block;">Transcribe a file</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div><strong>WaveOrbit</strong> · 100% in your browser. No uploads, no accounts, no tracking.</div>
+    <div class="footer-links"><a href="index.html#tool">Transcribe a file</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/2chil/WaveOrbit" rel="noopener">GitHub</a></div>
+    <div class="footer-credits">Whisper (MIT) · <a href="https://github.com/huggingface/transformers.js" rel="noopener">Transformers.js</a> (Apache-2.0) · <a href="https://onnxruntime.ai/docs/tutorials/web/" rel="noopener">ONNX Runtime Web</a> (MIT) · <a href="THIRD_PARTY_LICENSES.md">Licenses</a></div>
+  </div>
+</footer>
+<script>
+  var nt = document.getElementById('navToggle'), sn = document.getElementById('siteNav');
+  if (nt) nt.addEventListener('click', function () { var o = sn.classList.toggle('open'); nt.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Page not found — WaveOrbit</title>
+<meta name="description" content="That page does not exist. WaveOrbit is still one click away." />
+
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#070b16" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<a class="visually-hidden" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="WaveOrbit home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></span>
+      <span>Wave<em>Orbit</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="index.html#tool" class="nav-cta">Transcribe a file</a>
+    </nav>
+  </div>
+</header>
+
+<main class="doc" id="content">
+  <div class="container-narrow" style="text-align:center; padding: 40px 0 20px;">
+    <h1>404 — Page not found</h1>
+    <p class="doc-lead">That page does not exist. The transcription tool is still one click away.</p>
+    <p><a class="btn-primary" href="index.html#tool" style="display:inline-block;">Transcribe a file</a></p>
+    <p class="small" style="margin-top:18px;"><a href="index.html">Home</a> · <a href="faq.html">FAQ</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div><strong>WaveOrbit</strong> · 100% in your browser. No uploads, no accounts, no tracking.</div>
+    <div class="footer-links"><a href="index.html#tool">Transcribe a file</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/2chil/WaveOrbit" rel="noopener">GitHub</a></div>
+    <div class="footer-credits">Whisper (MIT) · <a href="https://github.com/huggingface/transformers.js" rel="noopener">Transformers.js</a> (Apache-2.0) · <a href="https://onnxruntime.ai/docs/tutorials/web/" rel="noopener">ONNX Runtime Web</a> (MIT) · <a href="THIRD_PARTY_LICENSES.md">Licenses</a></div>
+  </div>
+</footer>
+<script>
+  var nt = document.getElementById('navToggle'), sn = document.getElementById('siteNav');
+  if (nt) nt.addEventListener('click', function () { var o = sn.classList.toggle('open'); nt.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+</script>
+</body>
+</html>
