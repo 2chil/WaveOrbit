@@ -793,11 +793,36 @@ async def test_cancel(pw, port):
 
 
 async def test_webgpu_fallback(pw, port):
-    section("K2. WebGPU resilience: probe rejects a broken adapter; full fallback reloads to WebAssembly")
-    # --- A) adapter exists but requestDevice throws → probe keeps WASM, run succeeds normally
-    browser = await pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
-    ctx = await browser.new_context(locale="en-US", viewport={"width": 1360, "height": 950}, accept_downloads=True)
-    await ctx.add_init_script("""
+    section("K2. WebGPU resilience: software / broken adapters are skipped; a mid-run GPU failure reloads to WebAssembly")
+
+    async def fresh_page(tag, init_js):
+        browser = await pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
+        ctx = await browser.new_context(locale="en-US", viewport={"width": 1360, "height": 950}, accept_downloads=True)
+        await ctx.add_init_script(init_js)
+        page = await ctx.new_page()
+        wire(page, tag)
+        await page.goto(BASE_URL + "index.html?lang=en", wait_until="load")
+        await page.wait_for_function("document.querySelectorAll('#langSelectVoice option').length === 100", timeout=15000)
+        await page.wait_for_timeout(300)
+        return browser, ctx, page
+
+    # --- A1) software adapter (SwiftShader-like) is skipped without even requesting a device
+    b, c, page = await fresh_page("webgpu-software", """
+        window.__deviceRequested = false;
+        const fakeAdapter = {
+            features: { has: () => false },
+            info: { vendor: 'google', architecture: 'swiftshader', description: 'software' },
+            requestDevice: async () => { window.__deviceRequested = true; return { destroy(){} }; },
+        };
+        Object.defineProperty(navigator, 'gpu', { value: { requestAdapter: async () => fakeAdapter } });
+    """)
+    check("WebAssembly" in await page.inner_text("#engineLine"), "software WebGPU adapter skipped → WebAssembly engine", await page.inner_text("#engineLine"))
+    check(await page.evaluate("window.__deviceRequested") is False, "software adapter never gets requestDevice() called")
+    check("45 MB" in await page.inner_text("#modelTinySub"), "software-skip keeps WebAssembly size label (45 MB)")
+    await b.close()
+
+    # --- A2) adapter exists but requestDevice throws → probe keeps WASM, run succeeds normally
+    b, c, page = await fresh_page("webgpu-probe", """
         const fakeAdapter = {
             features: { has: () => false },
             info: { vendor: 'test', architecture: 'fake', description: 'fake gpu' },
@@ -805,11 +830,6 @@ async def test_webgpu_fallback(pw, port):
         };
         Object.defineProperty(navigator, 'gpu', { value: { requestAdapter: async () => fakeAdapter } });
     """)
-    page = await ctx.new_page()
-    wire(page, "webgpu-probe")
-    await page.goto(BASE_URL + "index.html?lang=en", wait_until="load")
-    await page.wait_for_function("document.querySelectorAll('#langSelectVoice option').length === 100", timeout=15000)
-    await page.wait_for_timeout(300)
     check("WebAssembly" in await page.inner_text("#engineLine"), "broken WebGPU adapter rejected by probe → WebAssembly engine", await page.inner_text("#engineLine"))
     check("45 MB" in await page.inner_text("#modelTinySub"), "probe rejection keeps WebAssembly size label (45 MB)", await page.inner_text("#modelTinySub"))
     await page.set_input_files("#fileInput", str(FIX / "sample-ko.wav"))
@@ -817,12 +837,10 @@ async def test_webgpu_fallback(pw, port):
     joined = " ".join(await seg_texts(page))
     check("안녕하세요" in joined and "WebAssembly" in await page.inner_text("#resultMeta"), "transcript correct on probed WebAssembly path", joined[:50])
     check("device=" not in page.url, "no reload needed when the probe already rejected WebGPU")
-    await browser.close()
+    await b.close()
 
     # --- B) fake adapter whose requestDevice succeeds → WebGPU chosen → ORT fails → reload with ?device=wasm
-    browser = await pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
-    ctx = await browser.new_context(locale="en-US", viewport={"width": 1360, "height": 950}, accept_downloads=True)
-    await ctx.add_init_script("""
+    b, c, page = await fresh_page("webgpu-fallback", """
         const fakeDevice = { destroy(){}, features: { has: () => false }, limits: {} };
         const fakeAdapter = {
             features: { has: () => false },
@@ -831,11 +849,6 @@ async def test_webgpu_fallback(pw, port):
         };
         Object.defineProperty(navigator, 'gpu', { value: { requestAdapter: async () => fakeAdapter } });
     """)
-    page = await ctx.new_page()
-    wire(page, "webgpu-fallback")
-    await page.goto(BASE_URL + "index.html?lang=en", wait_until="load")
-    await page.wait_for_function("document.querySelectorAll('#langSelectVoice option').length === 100", timeout=15000)
-    await page.wait_for_timeout(300)
     check("WebGPU" in await page.inner_text("#engineLine"), "usable WebGPU adapter → engine line shows WebGPU", await page.inner_text("#engineLine"))
     check("124 MB" in await page.inner_text("#modelTinySub") and "210 MB" in await page.inner_text("#modelBaseSub"),
           "WebGPU model size labels (124 / 210 MB)", f"{await page.inner_text('#modelTinySub')} | {await page.inner_text('#modelBaseSub')}")
@@ -861,7 +874,7 @@ async def test_webgpu_fallback(pw, port):
     check("안녕하세요" in joined and await stat(page, "engine") == "WebAssembly", "transcript correct after reload fallback", joined[:60])
     check(await page.evaluate("document.getElementById('modelTiny').classList.contains('is-cached')") is True, "Tiny cached badge after fallback download")
     log(f"    fallback scenario completed in {time.monotonic() - t0:.1f}s")
-    await browser.close()
+    await b.close()
     return True
 
 

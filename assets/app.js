@@ -193,7 +193,7 @@ const I18N = {
     faq_q5: 'How accurate is the transcription?', faq_a5: 'Whisper Tiny is quick and works well on clear speech; Base is noticeably better with accents, noise and technical words. Clean English or Korean speech is usually transcribed almost perfectly, but no speech recogniser is infallible — review names, numbers and important lines before publishing. A more accurate Small model is planned for Pro.',
     faq_q6: 'How do I get SRT or VTT subtitles?', faq_a6: 'Every result comes as timestamped segments. Edit any line, then click Download SRT, Download VTT or Download TXT. SRT and VTT use the standard time format accepted by YouTube, Premiere, DaVinci Resolve and most players and editors.',
     faq_q7: 'Why is the first run slower?', faq_a7: 'The first time you use a model, your browser downloads the Whisper weights from huggingface.co (about 45 MB for Tiny or 81 MB for Base on WebAssembly; about 124 MB or 210 MB with the fp32 + q4 weights used on WebGPU) and caches them. Later runs load from the cache, so no download is needed.',
-    faq_q8: 'Does it work offline and on phones?', faq_a8: 'Once the page and the model are cached, everything works without a network connection. Phones and tablets can transcribe short clips too, but they are slower and have less memory — a desktop browser with WebGPU is recommended for long recordings.',
+    faq_q8: 'Does it work offline and on phones?', faq_a8: 'Once the page and the model are cached, everything works without a network connection. Phones and tablets can transcribe short clips too, but they are slower and have less memory — a desktop browser with WebGPU is recommended for long recordings. If WebGPU is unavailable or slow on your machine, add ?device=wasm to the URL to use WebAssembly instead.',
     faq_q9: 'Is there a length or minute limit?', faq_a9: 'No artificial limit. Single files can be up to 500 MB, and audio is processed in 30-second windows with a 5-second overlap to keep long recordings stable. How long a file you can actually transcribe depends on your device’s speed and memory; WebAssembly on a CPU can be slower than real time for long audio.',
     faq_q10: 'Can it label different speakers?', faq_a10: 'Not yet. Speaker diarization is outside this first version — the model does not know who said what. Manual speaker tagging is on the roadmap and may arrive with Pro.',
     faq_q11: 'What is stored on my device?', faq_a11: 'Only the cached model files in your browser’s Cache Storage, so the model opens instantly next time. There are no cookies, no analytics, no localStorage entries and no account.',
@@ -299,7 +299,7 @@ const I18N = {
     faq_q5: '전사 정확도는 어떤가요?', faq_a5: 'Whisper Tiny는 빠르고 깨끗한 음성에서 잘 동작하며, Base는 억양·소음·전문 용어에서 눈에 띄게 낫습니다. 깨끗한 한국어·영어 음성은 거의 정확하게 전사되지만 음성 인식기가 완벽하지는 않으니 이름·숫자·중요한 문장은 확인하세요. 더 정확한 Small 모델은 Pro용으로 예정되어 있습니다.',
     faq_q6: 'SRT·VTT 자막은 어떻게 받나요?', faq_a6: '모든 결과는 타임스탬프 구간으로 나옵니다. 각 줄을 수정한 뒤 SRT 다운로드, VTT 다운로드, TXT 다운로드를 누르세요. SRT와 VTT는 YouTube, Premiere, DaVinci Resolve 및 대부분의 플레이어·편집기가 쓰는 표준 시간 형식입니다.',
     faq_q7: '첫 실행이 더 느린 이유는 무엇인가요?', faq_a7: '처음 쓰는 모델은 브라우저가 huggingface.co에서 Whisper 가중치를 다운로드해 캐시합니다(WebAssembly 기준 Tiny 약 45 MB, Base 약 81 MB; WebGPU는 fp32+q4 가중치로 약 124 MB / 210 MB). 다음부터는 캐시에서 불러와 다운로드가 필요 없습니다.',
-    faq_q8: '오프라인·휴대폰에서도 되나요?', faq_a8: '페이지와 모델이 캐시된 뒤에는 인터넷 없이도 동작합니다. 휴대폰·태블릿도 짧은 클립은 전사할 수 있지만 느리고 메모리가 적습니다 — 긴 녹음에는 WebGPU가 되는 데스크톱 브라우저를 권장합니다.',
+    faq_q8: '오프라인·휴대폰에서도 되나요?', faq_a8: '페이지와 모델이 캐시된 뒤에는 인터넷 없이도 동작합니다. 휴대폰·태블릿도 짧은 클립은 전사할 수 있지만 느리고 메모리가 적습니다 — 긴 녹음에는 WebGPU가 되는 데스크톱 브라우저를 권장합니다. WebGPU가 없거나 느린 기기에서는 주소 끝에 ?device=wasm을 붙여 WebAssembly로 실행할 수 있습니다.',
     faq_q9: '길이나 분 수 제한이 있나요?', faq_a9: '인위적인 제한은 없습니다. 파일은 최대 500 MB이고, 긴 녹음의 안정성을 위해 오디오를 30초 창과 5초 겹침으로 나눠 처리합니다. 실제로 전사할 수 있는 길이는 기기 속도와 메모리에 달려 있으며, CPU의 WebAssembly는 긴 오디오에서 실시간보다 느릴 수 있습니다.',
     faq_q10: '화자를 구분해 주나요?', faq_a10: '아직 아닙니다. 화자 분리는 이번 첫 버전의 범위 밖이라 모델이 누가 말했는지 알지 못합니다. 수동 화자 태깅은 로드맵에 있으며 Pro와 함께 제공될 수 있습니다.',
     faq_q11: '기기에 무엇이 저장되나요?', faq_a11: '브라우저 Cache Storage의 모델 캐시 파일뿐입니다(다음에 모델을 바로 열기 위해). 쿠키, 분석, localStorage, 계정 모두 없습니다.',
@@ -405,7 +405,7 @@ const I18N = {
     faq_q5: '文字起こしの精度は？', faq_a5: 'Whisper Tiny は速く、はっきりした音声でよく動作します。Base は訛り・雑音・専門語で明らかに優れています。きれいな日本語や英語の音声はほぼ正確に書き起こせますが、音声認識は完璧ではないので名前・数字・重要な文は確認してください。高精度な Small モデルは Pro 向けに予定されています。',
     faq_q6: 'SRT・VTT 字幕はどうやって取得しますか？', faq_a6: '結果はすべてタイムスタンプ付きセグメントです。各行を編集してから SRT をダウンロード、VTT をダウンロード、TXT をダウンロードを押してください。SRT と VTT は YouTube、Premiere、DaVinci Resolve など多くのプレーヤー・編集ソフトの標準時間形式です。',
     faq_q7: '初回だけ遅いのはなぜですか？', faq_a7: '初めて使うモデルは、ブラウザが huggingface.co から Whisper の重みをダウンロードしてキャッシュします（WebAssembly で Tiny 約 45 MB、Base 約 81 MB。WebGPU は fp32 + q4 の重みで約 124 MB / 210 MB）。次回からはキャッシュから読み込むのでダウンロード不要です。',
-    faq_q8: 'オフラインやスマホでも使えますか？', faq_a8: 'ページとモデルがキャッシュされた後は、ネット接続なしでも動作します。スマホ・タブレットでも短いクリップなら文字起こしできますが、遅くメモリも少なめです — 長い録音には WebGPU の使えるデスクトップブラウザをおすすめします。',
+    faq_q8: 'オフラインやスマホでも使えますか？', faq_a8: 'ページとモデルがキャッシュされた後は、ネット接続なしでも動作します。スマホ・タブレットでも短いクリップなら文字起こしできますが、遅くメモリも少なめです — 長い録音には WebGPU の使えるデスクトップブラウザをおすすめします。WebGPU が使えない、または遅い端末では、URL に ?device=wasm を付けると WebAssembly で実行できます。',
     faq_q9: '長さや分の制限はありますか？', faq_a9: '人為的な上限はありません。ファイルは最大 500 MB、長い録音の安定のため音声は 30 秒の窓と 5 秒の重複で処理します。実際に書き起こせる長さは端末の速度とメモリ次第で、CPU の WebAssembly は長い音声では実時間より遅くなることがあります。',
     faq_q10: '話者を区別できますか？', faq_a10: 'まだできません。話者分離はこの初版の範囲外で、モデルは誰が話したかわかりません。手動の話者タグ付けはロードマップにあり、Pro とともに提供される可能性があります。',
     faq_q11: '端末に何が保存されますか？', faq_a11: 'ブラウザの Cache Storage にモデルのキャッシュファイルだけです（次回すぐ開くため）。Cookie、分析、localStorage、アカウントはありません。',
@@ -511,7 +511,7 @@ const I18N = {
     faq_q5: '¿Qué precisión tiene la transcripción?', faq_a5: 'Whisper Tiny es rápido y funciona bien con voz clara; Base mejora notablemente con acentos, ruido y términos técnicos. La voz clara en inglés o español suele transcribirse casi a la perfección, pero ningún reconocedor es infalible: revisa nombres, números y frases importantes antes de publicar. Un modelo Small más preciso está planificado para Pro.',
     faq_q6: '¿Cómo obtengo subtítulos SRT o VTT?', faq_a6: 'Cada resultado se compone de segmentos con marcas de tiempo. Edita cualquier línea y pulsa Descargar SRT, Descargar VTT o Descargar TXT. SRT y VTT usan el formato de tiempo estándar que aceptan YouTube, Premiere, DaVinci Resolve y la mayoría de reproductores y editores.',
     faq_q7: '¿Por qué la primera ejecución es más lenta?', faq_a7: 'La primera vez que usas un modelo, tu navegador descarga los pesos de Whisper desde huggingface.co (unos 45 MB para Tiny u 81 MB para Base en WebAssembly; unos 124 MB o 210 MB con los pesos fp32 + q4 de WebGPU) y los guarda en caché. Las siguientes ejecuciones cargan desde la caché, sin descarga.',
-    faq_q8: '¿Funciona sin conexión y en móviles?', faq_a8: 'Una vez que la página y el modelo están en caché, todo funciona sin conexión a internet. Los móviles y tabletas también pueden transcribir clips cortos, pero son más lentos y tienen menos memoria: se recomienda un navegador de escritorio con WebGPU para grabaciones largas.',
+    faq_q8: '¿Funciona sin conexión y en móviles?', faq_a8: 'Una vez que la página y el modelo están en caché, todo funciona sin conexión a internet. Los móviles y tabletas también pueden transcribir clips cortos, pero son más lentos y tienen menos memoria: se recomienda un navegador de escritorio con WebGPU para grabaciones largas. Si WebGPU no está disponible o es lento en tu equipo, añade ?device=wasm a la URL para usar WebAssembly.',
     faq_q9: '¿Hay límite de duración o de minutos?', faq_a9: 'No hay límite artificial. Los archivos pueden pesar hasta 500 MB y el audio se procesa en ventanas de 30 segundos con 5 segundos de solapamiento para mantener estables las grabaciones largas. La duración real que puedes transcribir depende de la velocidad y la memoria de tu dispositivo; WebAssembly en CPU puede ser más lento que el tiempo real en audio largo.',
     faq_q10: '¿Puede distinguir entre varios hablantes?', faq_a10: 'Todavía no. La diarización de hablantes queda fuera de esta primera versión: el modelo no sabe quién dijo qué. El etiquetado manual de hablantes está en la hoja de ruta y podría llegar con Pro.',
     faq_q11: '¿Qué se guarda en mi dispositivo?', faq_a11: 'Solo la caché de los archivos del modelo en Cache Storage de tu navegador, para que el modelo se abra al instante la próxima vez. No hay cookies, ni analítica, ni entradas en localStorage, ni cuenta.',
@@ -617,7 +617,7 @@ const I18N = {
     faq_q5: 'Wie genau ist die Transkription?', faq_a5: 'Whisper Tiny ist schnell und funktioniert gut bei klarer Sprache; Base ist deutlich besser bei Akzenten, Rauschen und Fachbegriffen. Klare englische oder deutsche Sprache wird meist fast fehlerfrei transkribiert, aber kein Spracherkennungssystem ist unfehlbar — prüfe Namen, Zahlen und wichtige Zeilen vor der Veröffentlichung. Ein genaueres Small-Modell ist für Pro geplant.',
     faq_q6: 'Wie bekomme ich SRT- oder VTT-Untertitel?', faq_a6: 'Jedes Ergebnis besteht aus Segmenten mit Zeitstempeln. Bearbeite beliebige Zeilen und klicke dann auf SRT herunterladen, VTT herunterladen oder TXT herunterladen. SRT und VTT verwenden das Standard-Zeitformat, das YouTube, Premiere, DaVinci Resolve und die meisten Player und Editoren akzeptieren.',
     faq_q7: 'Warum ist der erste Lauf langsamer?', faq_a7: 'Beim ersten Einsatz eines Modells lädt dein Browser die Whisper-Gewichte von huggingface.co (etwa 45 MB für Tiny oder 81 MB für Base mit WebAssembly; etwa 124 MB bzw. 210 MB mit den fp32-+-q4-Gewichten für WebGPU) und speichert sie im Cache. Spätere Läufe laden aus dem Cache, ohne Download.',
-    faq_q8: 'Funktioniert es offline und auf Smartphones?', faq_a8: 'Sobald Seite und Modell im Cache sind, funktioniert alles ohne Internetverbindung. Smartphones und Tablets können kurze Clips ebenfalls transkribieren, sind aber langsamer und haben weniger Speicher — für lange Aufnahmen wird ein Desktop-Browser mit WebGPU empfohlen.',
+    faq_q8: 'Funktioniert es offline und auf Smartphones?', faq_a8: 'Sobald Seite und Modell im Cache sind, funktioniert alles ohne Internetverbindung. Smartphones und Tablets können kurze Clips ebenfalls transkribieren, sind aber langsamer und haben weniger Speicher — für lange Aufnahmen wird ein Desktop-Browser mit WebGPU empfohlen. Wenn WebGPU auf deinem Gerät nicht verfügbar oder langsam ist, hänge ?device=wasm an die URL, um WebAssembly zu verwenden.',
     faq_q9: 'Gibt es ein Längen- oder Minutenlimit?', faq_a9: 'Kein künstliches Limit. Einzelne Dateien können bis 500 MB groß sein, und Audio wird in 30-Sekunden-Fenstern mit 5 Sekunden Überlappung verarbeitet, damit lange Aufnahmen stabil bleiben. Wie lange eine Datei tatsächlich geht, hängt von Tempo und Speicher deines Geräts ab; WebAssembly auf der CPU kann bei langem Audio langsamer als Echtzeit sein.',
     faq_q10: 'Können verschiedene Sprecher gekennzeichnet werden?', faq_a10: 'Noch nicht. Sprechertrennung (Diarisierung) liegt außerhalb dieser ersten Version — das Modell weiß nicht, wer was gesagt hat. Manuelles Sprecher-Tagging steht auf der Roadmap und könnte mit Pro kommen.',
     faq_q11: 'Was wird auf meinem Gerät gespeichert?', faq_a11: 'Nur die zwischengespeicherten Modelldateien im Cache Storage deines Browsers, damit das Modell beim nächsten Mal sofort öffnet. Es gibt keine Cookies, keine Analyse, keine localStorage-Einträge und kein Konto.',
@@ -821,12 +821,19 @@ async function detectDevice() {
     if (typeof navigator !== 'undefined' && navigator.gpu) {
       const adapter = await navigator.gpu.requestAdapter();
       if (adapter) {
-        // Some drivers / VMs expose an adapter that cannot create a device.
-        // Probe it first so ONNX Runtime never gets stuck on a broken WebGPU backend.
-        const dev = await adapter.requestDevice();
-        if (dev) {
-          try { if (typeof dev.destroy === 'function') dev.destroy(); } catch (_) { /* ignore */ }
-          return 'webgpu';
+        // Software / virtualised GPUs (SwiftShader, WARP, Basic Render Driver, llvmpipe...)
+        // are slower than WebAssembly, so skip them.
+        const info = adapter.info || {};
+        const desc = `${info.vendor || ''} ${info.architecture || ''} ${info.description || ''}`.toLowerCase();
+        const isSoftware = ['swiftshader', 'llvmpipe', 'basic render', 'warp', 'software'].some((k) => desc.includes(k));
+        if (!isSoftware) {
+          // Some drivers expose an adapter that cannot create a device.
+          // Probe it first so ONNX Runtime never gets stuck on a broken WebGPU backend.
+          const dev = await adapter.requestDevice();
+          if (dev) {
+            try { if (typeof dev.destroy === 'function') dev.destroy(); } catch (_) { /* ignore */ }
+            return 'webgpu';
+          }
         }
       }
     }
