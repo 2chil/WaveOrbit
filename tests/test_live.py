@@ -310,6 +310,14 @@ async def main():
         await ctx.route(GUMROAD_VERIFY_URL, handle_verify)
         await ctx.route("https://2chil.gumroad.com/**", handle_shop)
 
+        def _shop_req(r):
+            if urlparse(r.url).hostname == "2chil.gumroad.com":
+                _p = urlparse(r.url)
+                requests_log.append({"tag": "live-popup", "method": r.method, "url": r.url, "host": _p.netloc,
+                                     "resource": r.resource_type, "post": False, "post_body": ""})
+
+        ctx.on("request", _shop_req)
+
         page = await ctx.new_page()
         wire(page, "live")
 
@@ -376,13 +384,6 @@ async def main():
         async with ctx.expect_page() as popup_info:
             await page.click("#proBuyBtn")
         popup = await popup_info.value
-
-        def _popup_req(r):
-            _p = urlparse(r.url)
-            requests_log.append({"tag": "live-popup", "method": r.method, "url": r.url, "host": _p.netloc,
-                                 "resource": r.resource_type, "post": False, "post_body": ""})
-
-        popup.on("request", _popup_req)
         await popup.wait_for_load_state("domcontentloaded")
         check(popup.url == GUMROAD_PRODUCT_URL and "WaveOrbit Pro" in await popup.content(), "live Buy button opens Gumroad product page (stub)", popup.url)
         await popup.close()
@@ -402,6 +403,12 @@ async def main():
         check(await page.evaluate("document.getElementById('modelSmall').classList.contains('is-locked')") is False, "live Small model unlocked")
         await page.screenshot(path=str(SHOTS / "live-pro-active.png"))
         await page.click("#proModalClose")
+
+        # run Tiny again (cached) so a result is open for the Pro exports
+        await page.click("#modelTiny")
+        await page.set_input_files("#fileInput", str(FIX / "sample-jfk.wav"))
+        check(await wait_done(page, timeout=60000), "live cached Tiny run completes for exports")
+        await page.wait_for_timeout(200)
 
         # exports on the current result (sample-jfk.wav)
         fname, csv_doc = await download(page, "#btnDownloadCsv", "live-result.csv")
