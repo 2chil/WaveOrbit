@@ -7,7 +7,7 @@ WaveOrbit turns audio and video files into timestamped text and subtitles (TXT, 
 ## Features (MVP)
 
 - **Input:** MP3, WAV, M4A, OGG/Opus, FLAC, WebM, MP4, MOV (and MKV where the browser decodes it), up to 500 MB. Video audio tracks are extracted automatically; everything is decoded to 16 kHz mono with the Web Audio API.
-- **Engines:** Whisper Tiny (~45 MB, WebAssembly q8 / ~81 MB WebGPU fp16) and Whisper Base (~81 MB / ~150 MB). WebGPU is used when available with an automatic WebAssembly fallback.
+- **Engines:** Whisper Tiny (~45 MB on WebAssembly q8 / ~124 MB on WebGPU: fp32 encoder + q4 decoder) and Whisper Base (~81 MB / ~210 MB). WebGPU is used when available with an automatic WebAssembly fallback.
 - **One-time model download** from `onnx-community/whisper-*` on Hugging Face with a live progress bar, cached in the browser (Cache Storage `transformers-cache`) for instant, offline later runs.
 - **99 languages** with automatic language detection (a single decoder step on the start-of-transcript token) and a **Translate to English** option.
 - **Timestamped transcript preview** with editable segments.
@@ -21,7 +21,7 @@ WaveOrbit turns audio and video files into timestamped text and subtitles (TXT, 
 
 | Layer | Component | Licence |
 | --- | --- | --- |
-| Speech model | [OpenAI Whisper](https://github.com/openai/whisper) via [onnx-community/whisper-tiny · whisper-base](https://huggingface.co/onnx-community) (ONNX, q8 / fp16) | MIT (model cards: MIT / Apache-2.0) |
+| Speech model | [OpenAI Whisper](https://github.com/openai/whisper) via [onnx-community/whisper-tiny · whisper-base](https://huggingface.co/onnx-community) (ONNX; q8 on WebAssembly, fp32 encoder + q4 decoder on WebGPU) | MIT (model cards: MIT / Apache-2.0) |
 | Inference runtime | [@huggingface/transformers](https://github.com/huggingface/transformers.js) 3.8.1 (vendored `assets/vendor/transformers/`) | Apache-2.0 |
 | WebGPU / WASM backend | [onnxruntime-web](https://onnxruntime.ai/docs/tutorials/web/) 1.22.0-dev.20250409-89f8206ba4 (`assets/vendor/ort/`) | MIT |
 | Audio decoding | Web Audio API (browser built-in) | — |

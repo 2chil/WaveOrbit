@@ -80,7 +80,7 @@
       "name": "Why is the first run slower?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The first time you use a model, your browser downloads the Whisper weights from huggingface.co (about 45 MB for Tiny or 81 MB for Base on WebAssembly; larger fp16 weights on WebGPU) and caches them. Later runs load from the cache, so no download is needed."
+        "text": "The first time you use a model, your browser downloads the Whisper weights from huggingface.co (about 45 MB for Tiny or 81 MB for Base on WebAssembly; about 124 MB or 210 MB with the fp32 + q4 weights used on WebGPU) and caches them. Later runs load from the cache, so no download is needed."
       }
     },
     {
@@ -178,7 +178,7 @@
     <div class="faq-item"><h2>Which languages are supported?</h2><p>Whisper understands 99 languages, including Korean, Japanese, Chinese, English, Spanish, German, French, Portuguese and Hindi. Leave the language on Auto-detect, or pick the spoken language yourself for the best accuracy. You can also choose Translate to English to get an English transcript from any language.</p></div>
     <div class="faq-item"><h2>How accurate is the transcription?</h2><p>Whisper Tiny is quick and works well on clear speech; Base is noticeably better with accents, noise and technical words. Clean English or Korean speech is usually transcribed almost perfectly, but no speech recogniser is infallible — review names, numbers and important lines before publishing. A more accurate Small model is planned for Pro.</p></div>
     <div class="faq-item"><h2>How do I get SRT or VTT subtitles?</h2><p>Every result comes as timestamped segments. Edit any line, then click Download SRT, Download VTT or Download TXT. SRT and VTT use the standard time format accepted by YouTube, Premiere, DaVinci Resolve and most players and editors.</p></div>
-    <div class="faq-item"><h2>Why is the first run slower?</h2><p>The first time you use a model, your browser downloads the Whisper weights from huggingface.co (about 45 MB for Tiny or 81 MB for Base on WebAssembly; larger fp16 weights on WebGPU) and caches them. Later runs load from the cache, so no download is needed.</p></div>
+    <div class="faq-item"><h2>Why is the first run slower?</h2><p>The first time you use a model, your browser downloads the Whisper weights from huggingface.co (about 45 MB for Tiny or 81 MB for Base on WebAssembly; about 124 MB or 210 MB with the fp32 + q4 weights used on WebGPU) and caches them. Later runs load from the cache, so no download is needed.</p></div>
     <div class="faq-item"><h2>Does it work offline and on phones?</h2><p>Once the page and the model are cached, everything works without a network connection. Phones and tablets can transcribe short clips too, but they are slower and have less memory — a desktop browser with WebGPU is recommended for long recordings.</p></div>
     <div class="faq-item"><h2>Is there a length or minute limit?</h2><p>No artificial limit. Single files can be up to 500 MB, and audio is processed in 30-second windows with a 5-second overlap to keep long recordings stable. How long a file you can actually transcribe depends on your device’s speed and memory; WebAssembly on a CPU can be slower than real time for long audio.</p></div>
     <div class="faq-item"><h2>Can it label different speakers?</h2><p>Not yet. Speaker diarization is outside this first version — the model does not know who said what. Manual speaker tagging is on the roadmap and may arrive with Pro.</p></div>

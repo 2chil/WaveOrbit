@@ -296,7 +296,7 @@ def test_static_and_seo():
     check(faq_n == 15 and all_have_answers, "faq.html JSON-LD FAQPage with 15 Q&As", f"n={faq_n}")
     check(faq.count('class="faq-item"') == 15, "faq.html renders 15 visible FAQ items", str(faq.count('class="faq-item"')))
     check('rel="canonical" href="https://runlocaltools.com/WaveOrbit/faq.html"' in faq, "faq canonical")
-    check("About WaveOrbit" in about and "transformers.js" in about and "MIT" in about, "about page content")
+    check("About WaveOrbit" in about and "transformers.js" in about and "MIT" in about and "124 MB" in about and "fp32" in about, "about page content (models, fp32+q4 WebGPU mix)")
     check("Privacy Policy" in privacy and "Cache Storage" in privacy and "transformers-cache" in privacy and "No cookies" in privacy.replace("no cookies", "No cookies"),
           "privacy page content (cache storage, no cookies)")
     check("huggingface.co" in privacy and "localStorage" in privacy, "privacy lists network destinations + localStorage statement")
@@ -348,6 +348,9 @@ async def test_initial(pw, ctx, page):
     check(await page.get_attribute("#modelTiny", "aria-pressed") == "true" and await page.get_attribute("#modelBase", "aria-pressed") == "false",
           "Tiny selected by default")
     check(await page.evaluate("document.getElementById('modelTiny').classList.contains('is-cached')") is False, "Tiny not cached before first run")
+    tiny_sub = await page.inner_text("#modelTinySub")
+    base_sub = await page.inner_text("#modelBaseSub")
+    check("45 MB" in tiny_sub and "81 MB" in base_sub, "model size labels show WebAssembly sizes (45 / 81 MB)", f"{tiny_sub} | {base_sub}")
     check(await page.evaluate("localStorage.length") == 0 and await page.evaluate("sessionStorage.length") == 0, "no localStorage/sessionStorage entries")
     check(await page.evaluate("caches.keys().then(k => k.length)") == 0, "no Cache Storage entries before first run")
     await page.screenshot(path=str(SHOTS / "e2e-initial.png"))
@@ -367,7 +370,7 @@ async def check_all_i18n(page):
     return bad
 
 
-async def test_languages(pw, ctx, page):
+async def test_languages(browser, ctx, page):
     section("C. Five-language UI (en/ko/ja/es/de)")
     en_title = await page.title()
     en_h1 = await page.inner_text("h1")
@@ -414,17 +417,17 @@ async def test_languages(pw, ctx, page):
     await p2.wait_for_function("document.querySelectorAll('#langSelectVoice option').length === 100", timeout=15000)
     check(await p2.evaluate("document.documentElement.lang") == "ja" and "文字起こし" in await p2.inner_text("h1"), "?lang=ja direct URL gives Japanese UI")
     await p2.close()
-    # navigator.language detection in a fresh context (ko-KR)
-    c3 = await pw.chromium.launch(headless=True, args=["--no-sandbox"])
-    ctx3 = await c3.new_context(locale="ko-KR", viewport={"width": 1280, "height": 900})
+    # navigator.language detection in a fresh context (ko-KR) of the same browser
+    ctx3 = await browser.new_context(locale="ko-KR", viewport={"width": 1280, "height": 900})
     await ctx3.add_init_script("delete Navigator.prototype.gpu; Object.defineProperty(navigator, 'gpu', {get: () => undefined});")
     p3 = await ctx3.new_page()
+    wire(p3, "locale-ko")
     await p3.goto(BASE_URL + "index.html", wait_until="load")
     await p3.wait_for_function("document.querySelectorAll('#langSelectVoice option').length === 100", timeout=15000)
     check(await p3.evaluate("document.documentElement.lang") == "ko" and "전사" in await p3.inner_text("h1"),
           "navigator.language=ko-KR auto-selects Korean UI")
     await p3.close()
-    await c3.close()
+    await ctx3.close()
     return True
 
 
@@ -758,7 +761,7 @@ async def set_input_files_safe(page, path):
 
 async def test_cancel(pw, port):
     section("J. Cancel flow and recovery (fresh context, during model download)")
-    browser = await pw.chromium.launch(headless=True, args=["--no-sandbox"])
+    browser = await pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
     ctx = await browser.new_context(locale="en-US", viewport={"width": 1360, "height": 950}, accept_downloads=True)
     await ctx.add_init_script("delete Navigator.prototype.gpu; Object.defineProperty(navigator, 'gpu', {get: () => undefined});")
     page = await ctx.new_page()
@@ -789,9 +792,82 @@ async def test_cancel(pw, port):
     return True
 
 
+async def test_webgpu_fallback(pw, port):
+    section("K2. WebGPU resilience: probe rejects a broken adapter; full fallback reloads to WebAssembly")
+    # --- A) adapter exists but requestDevice throws → probe keeps WASM, run succeeds normally
+    browser = await pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
+    ctx = await browser.new_context(locale="en-US", viewport={"width": 1360, "height": 950}, accept_downloads=True)
+    await ctx.add_init_script("""
+        const fakeAdapter = {
+            features: { has: () => false },
+            info: { vendor: 'test', architecture: 'fake', description: 'fake gpu' },
+            requestDevice: async () => { throw new Error('fake WebGPU device unavailable'); },
+        };
+        Object.defineProperty(navigator, 'gpu', { value: { requestAdapter: async () => fakeAdapter } });
+    """)
+    page = await ctx.new_page()
+    wire(page, "webgpu-probe")
+    await page.goto(BASE_URL + "index.html?lang=en", wait_until="load")
+    await page.wait_for_function("document.querySelectorAll('#langSelectVoice option').length === 100", timeout=15000)
+    await page.wait_for_timeout(300)
+    check("WebAssembly" in await page.inner_text("#engineLine"), "broken WebGPU adapter rejected by probe → WebAssembly engine", await page.inner_text("#engineLine"))
+    check("45 MB" in await page.inner_text("#modelTinySub"), "probe rejection keeps WebAssembly size label (45 MB)", await page.inner_text("#modelTinySub"))
+    await page.set_input_files("#fileInput", str(FIX / "sample-ko.wav"))
+    check(await wait_done(page, timeout=120000) and await on_result(page), "run completes on WebAssembly without ever touching the broken GPU")
+    joined = " ".join(await seg_texts(page))
+    check("안녕하세요" in joined and "WebAssembly" in await page.inner_text("#resultMeta"), "transcript correct on probed WebAssembly path", joined[:50])
+    check("device=" not in page.url, "no reload needed when the probe already rejected WebGPU")
+    await browser.close()
+
+    # --- B) fake adapter whose requestDevice succeeds → WebGPU chosen → ORT fails → reload with ?device=wasm
+    browser = await pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
+    ctx = await browser.new_context(locale="en-US", viewport={"width": 1360, "height": 950}, accept_downloads=True)
+    await ctx.add_init_script("""
+        const fakeDevice = { destroy(){}, features: { has: () => false }, limits: {} };
+        const fakeAdapter = {
+            features: { has: () => false },
+            info: { vendor: 'test', architecture: 'fake', description: 'fake gpu' },
+            requestDevice: async () => fakeDevice,
+        };
+        Object.defineProperty(navigator, 'gpu', { value: { requestAdapter: async () => fakeAdapter } });
+    """)
+    page = await ctx.new_page()
+    wire(page, "webgpu-fallback")
+    await page.goto(BASE_URL + "index.html?lang=en", wait_until="load")
+    await page.wait_for_function("document.querySelectorAll('#langSelectVoice option').length === 100", timeout=15000)
+    await page.wait_for_timeout(300)
+    check("WebGPU" in await page.inner_text("#engineLine"), "usable WebGPU adapter → engine line shows WebGPU", await page.inner_text("#engineLine"))
+    check("124 MB" in await page.inner_text("#modelTinySub") and "210 MB" in await page.inner_text("#modelBaseSub"),
+          "WebGPU model size labels (124 / 210 MB)", f"{await page.inner_text('#modelTinySub')} | {await page.inner_text('#modelBaseSub')}")
+    t0 = time.monotonic()
+    await page.set_input_files("#fileInput", str(FIX / "sample-ko.wav"))
+    # the broken GPU makes the WebGPU pipeline fail; the WASM fallback inside the same page then fails too
+    # (ONNX Runtime stays poisoned), so the app reloads itself with ?device=wasm&fallback=1
+    await page.wait_for_url(lambda u: "device=wasm" in u, timeout=90000)
+    await page.wait_for_function("document.querySelectorAll('#langSelectVoice option').length === 100", timeout=15000)
+    check(True, "app reloads with ?device=wasm after WebGPU failure", f"{time.monotonic()-t0:.1f}s")
+    await page.wait_for_function("() => !location.search.includes('fallback')", timeout=8000)
+    await page.wait_for_function("() => document.getElementById('toast').classList.contains('show')", timeout=8000)
+    toast = await page.inner_text("#toast")
+    check("WebAssembly" in toast, "fallback toast shown after reload", toast[:80])
+    check("device=wasm" in page.url and "fallback=" not in page.url, "URL keeps device=wasm and consumes fallback flag", page.url)
+    check("WebAssembly" in await page.inner_text("#engineLine") and "45 MB" in await page.inner_text("#modelTinySub"),
+          "after reload: WebAssembly engine + 45 MB label", await page.inner_text("#engineLine"))
+    await page.set_input_files("#fileInput", str(FIX / "sample-ko.wav"))
+    check(await wait_done(page, timeout=120000) and await on_result(page), "re-upload after automatic reload completes")
+    meta = await page.inner_text("#resultMeta")
+    joined = " ".join(await seg_texts(page))
+    check("WebAssembly" in meta and "Whisper Tiny" in meta, "result reports WebAssembly after reload fallback", meta)
+    check("안녕하세요" in joined and await stat(page, "engine") == "WebAssembly", "transcript correct after reload fallback", joined[:60])
+    check(await page.evaluate("document.getElementById('modelTiny').classList.contains('is-cached')") is True, "Tiny cached badge after fallback download")
+    log(f"    fallback scenario completed in {time.monotonic() - t0:.1f}s")
+    await browser.close()
+    return True
+
+
 async def test_mobile(pw):
     section("K. Mobile layout (390×844, ko-KR locale)")
-    browser = await pw.chromium.launch(headless=True, args=["--no-sandbox"])
+    browser = await pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
     ctx = await browser.new_context(locale="ko-KR", viewport={"width": 390, "height": 844}, accept_downloads=True)
     await ctx.add_init_script("delete Navigator.prototype.gpu; Object.defineProperty(navigator, 'gpu', {get: () => undefined});")
     page = await ctx.new_page()
@@ -871,7 +947,7 @@ async def main():
         log(f"serving {ROOT} at {BASE_URL}")
         test_static_and_seo()
         async with async_playwright() as pw:
-            browser = await pw.chromium.launch(headless=True, args=["--no-sandbox"])
+            browser = await pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
             ctx = await browser.new_context(viewport={"width": 1360, "height": 950}, accept_downloads=True, locale="en-US")
             await ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=f"http://127.0.0.1:{port}")
             await ctx.add_init_script("delete Navigator.prototype.gpu; Object.defineProperty(navigator, 'gpu', {get: () => undefined});")
@@ -879,7 +955,7 @@ async def main():
             wire(page, "main")
             try:
                 await test_initial(pw, ctx, page)
-                await test_languages(pw, ctx, page)
+                await test_languages(browser, ctx, page)
                 await test_first_transcription(pw, ctx, page)
                 await test_second_cached_ko(pw, ctx, page)
                 await test_translate(pw, ctx, page)
@@ -896,6 +972,7 @@ async def main():
             finally:
                 await browser.close()
             await test_cancel(pw, port)
+            await test_webgpu_fallback(pw, port)
             await test_mobile(pw)
         test_final_audit()
 

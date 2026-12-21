@@ -6,7 +6,7 @@ WaveOrbit is a static website that runs open-source speech recognition software 
 
 - **Project:** https://github.com/openai/whisper
 - **License:** MIT — Copyright (c) 2022 OpenAI
-- **How it is used:** Speech recognition model. WaveOrbit downloads ONNX exports of Whisper Tiny and Whisper Base and runs them locally in the browser.
+- **How it is used:** Speech recognition model. WaveOrbit downloads ONNX exports of Whisper Tiny and Whisper Base (q8 quantized files for WebAssembly; fp32 encoder + q4 decoder for WebGPU) and runs them locally in the browser.
 - **Model repositories:**
   - https://huggingface.co/onnx-community/whisper-tiny (MIT / Apache-2.0 as stated on the model card)
   - https://huggingface.co/onnx-community/whisper-base (MIT / Apache-2.0 as stated on the model card)

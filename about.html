@@ -66,20 +66,20 @@
     <h2>How it works</h2>
     <ol>
       <li><strong>Decode.</strong> The browser’s Web Audio API decodes your MP3, WAV, M4A, OGG, FLAC, WebM, MP4 or MOV file — for videos, the audio track is extracted automatically — and resamples it to 16 kHz mono, the format Whisper expects.</li>
-      <li><strong>Load Whisper once.</strong> The model (OpenAI Whisper Tiny or Base, exported to ONNX by <a href="https://huggingface.co/onnx-community" rel="noopener">onnx-community</a>) is fetched once from huggingface.co and cached in your browser. Later visits load it from the cache.</li>
+      <li><strong>Load Whisper once.</strong> The model (OpenAI Whisper Tiny or Base, exported to ONNX by <a href="https://huggingface.co/onnx-community" rel="noopener">onnx-community</a>) is fetched once from huggingface.co and cached in your browser. On WebGPU WaveOrbit uses Hugging Face’s recommended Whisper mix — an fp32 encoder with a 4-bit (q4) decoder — because half-precision (fp16) is not available on every GPU; if WebGPU fails, it falls back to WebAssembly automatically. Later visits load the model from the cache.</li>
       <li><strong>Run locally.</strong> <a href="https://github.com/huggingface/transformers.js" rel="noopener">Transformers.js</a> runs the model through <a href="https://onnxruntime.ai/docs/tutorials/web/" rel="noopener">ONNX Runtime Web</a> on WebGPU when your browser supports it (fast GPU inference) or falls back to WebAssembly on the CPU. Audio is processed in 30-second windows with a 5-second overlap to keep long recordings stable.</li>
       <li><strong>Detect, transcribe, export.</strong> When the language is set to Auto-detect, WaveOrbit reads the most likely language token from one decoder step on the start-of-transcript token, then transcribes in that language (or translates to English if you choose that option). Results come back as timestamped segments you can edit, copy, or download as TXT, SRT and VTT.</li>
     </ol>
 
     <h2>Models and sizes</h2>
     <table>
-      <thead><tr><th>Model</th><th>Download (WebAssembly q8)</th><th>Download (WebGPU fp16)</th><th>Best for</th></tr></thead>
+      <thead><tr><th>Model</th><th>Download (WebAssembly q8)</th><th>Download (WebGPU fp32 + q4)</th><th>Best for</th></tr></thead>
       <tbody>
-        <tr><td>Whisper Tiny</td><td>~45 MB</td><td>~81 MB</td><td>Quick notes, short clips, clear speech</td></tr>
-        <tr><td>Whisper Base</td><td>~81 MB</td><td>~150 MB</td><td>Accents, background noise, technical words</td></tr>
+        <tr><td>Whisper Tiny</td><td>~45 MB</td><td>~124 MB</td><td>Quick notes, short clips, clear speech</td></tr>
+        <tr><td>Whisper Base</td><td>~81 MB</td><td>~210 MB</td><td>Accents, background noise, technical words</td></tr>
       </tbody>
     </table>
-    <p>The weights are served from <code>onnx-community/whisper-tiny</code> and <code>onnx-community/whisper-base</code> on Hugging Face (OpenAI Whisper, MIT licence). Files are cached in your browser’s Cache Storage under <code>transformers-cache</code>.</p>
+    <p>The weights are served from <code>onnx-community/whisper-tiny</code> and <code>onnx-community/whisper-base</code> on Hugging Face (OpenAI Whisper, MIT licence). Files are cached in your browser’s Cache Storage under <code>transformers-cache</code>. On WebGPU, <code>encoder_model.onnx</code> (fp32) and <code>decoder_model_merged_q4.onnx</code> (q4) are downloaded; on WebAssembly, <code>encoder_model_quantized.onnx</code> and <code>decoder_model_merged_quantized.onnx</code> (q8).</p>
 
     <h2>Honest limits</h2>
     <ul>

@@ -34,34 +34,34 @@ const MODELS = {
   tiny: {
     id: 'onnx-community/whisper-tiny',
     label: 'Whisper Tiny',
-    dtype: { wasm: 'q8', webgpu: 'fp16' },
+    dtype: { wasm: 'q8', webgpu: { encoder_model: 'fp32', decoder_model_merged: 'q4' } },
     core: {
       wasm: {
         'onnx/encoder_model_quantized.onnx': 10124990,
         'onnx/decoder_model_merged_quantized.onnx': 30719241,
       },
       webgpu: {
-        'onnx/encoder_model_fp16.onnx': 16519192,
-        'onnx/decoder_model_merged_fp16.onnx': 59593896,
+        'onnx/encoder_model.onnx': 32904992,
+        'onnx/decoder_model_merged_q4.onnx': 86713702,
       },
     },
-    mb: { wasm: 45, webgpu: 81 },
+    mb: { wasm: 45, webgpu: 124 },
   },
   base: {
     id: 'onnx-community/whisper-base',
     label: 'Whisper Base',
-    dtype: { wasm: 'q8', webgpu: 'fp16' },
+    dtype: { wasm: 'q8', webgpu: { encoder_model: 'fp32', decoder_model_merged: 'q4' } },
     core: {
       wasm: {
         'onnx/encoder_model_quantized.onnx': 23201314,
         'onnx/decoder_model_merged_quantized.onnx': 53693315,
       },
       webgpu: {
-        'onnx/encoder_model_fp16.onnx': 41332612,
-        'onnx/decoder_model_merged_fp16.onnx': 104727818,
+        'onnx/encoder_model.onnx': 82468078,
+        'onnx/decoder_model_merged_q4.onnx': 123602419,
       },
     },
-    mb: { wasm: 81, webgpu: 150 },
+    mb: { wasm: 81, webgpu: 210 },
   },
 };
 
@@ -113,8 +113,8 @@ const I18N = {
     drop_note: '100% processed on your device · No upload · No account',
     drop_limit: 'MP3, WAV, M4A, OGG, FLAC, WebM, MP4, MOV · up to 500 MB',
     set_model: 'Model', set_language: 'Spoken language', set_task: 'Task',
-    model_tiny: 'Tiny · fast', model_tiny_sub: 'Quick notes & short clips · ~45 MB one-time',
-    model_base: 'Base · more accurate', model_base_sub: 'Accents & noise · ~81 MB one-time',
+    model_tiny: 'Tiny · fast', model_tiny_sub: 'Quick notes & short clips · ~{mb} MB one-time',
+    model_base: 'Base · more accurate', model_base_sub: 'Accents & noise · ~{mb} MB one-time',
     cached: 'Cached',
     lang_auto: 'Auto-detect (recommended)',
     task_transcribe: 'Transcribe · original language', task_translate: 'Translate to English',
@@ -192,7 +192,7 @@ const I18N = {
     faq_q4: 'Which languages are supported?', faq_a4: 'Whisper understands 99 languages, including Korean, Japanese, Chinese, English, Spanish, German, French, Portuguese and Hindi. Leave the language on Auto-detect, or pick the spoken language yourself for the best accuracy. You can also choose Translate to English to get an English transcript from any language.',
     faq_q5: 'How accurate is the transcription?', faq_a5: 'Whisper Tiny is quick and works well on clear speech; Base is noticeably better with accents, noise and technical words. Clean English or Korean speech is usually transcribed almost perfectly, but no speech recogniser is infallible — review names, numbers and important lines before publishing. A more accurate Small model is planned for Pro.',
     faq_q6: 'How do I get SRT or VTT subtitles?', faq_a6: 'Every result comes as timestamped segments. Edit any line, then click Download SRT, Download VTT or Download TXT. SRT and VTT use the standard time format accepted by YouTube, Premiere, DaVinci Resolve and most players and editors.',
-    faq_q7: 'Why is the first run slower?', faq_a7: 'The first time you use a model, your browser downloads the Whisper weights from huggingface.co (about 45 MB for Tiny or 81 MB for Base on WebAssembly; larger fp16 weights on WebGPU) and caches them. Later runs load from the cache, so no download is needed.',
+    faq_q7: 'Why is the first run slower?', faq_a7: 'The first time you use a model, your browser downloads the Whisper weights from huggingface.co (about 45 MB for Tiny or 81 MB for Base on WebAssembly; about 124 MB or 210 MB with the fp32 + q4 weights used on WebGPU) and caches them. Later runs load from the cache, so no download is needed.',
     faq_q8: 'Does it work offline and on phones?', faq_a8: 'Once the page and the model are cached, everything works without a network connection. Phones and tablets can transcribe short clips too, but they are slower and have less memory — a desktop browser with WebGPU is recommended for long recordings.',
     faq_q9: 'Is there a length or minute limit?', faq_a9: 'No artificial limit. Single files can be up to 500 MB, and audio is processed in 30-second windows with a 5-second overlap to keep long recordings stable. How long a file you can actually transcribe depends on your device’s speed and memory; WebAssembly on a CPU can be slower than real time for long audio.',
     faq_q10: 'Can it label different speakers?', faq_a10: 'Not yet. Speaker diarization is outside this first version — the model does not know who said what. Manual speaker tagging is on the roadmap and may arrive with Pro.',
@@ -202,6 +202,7 @@ const I18N = {
     faq_q14: 'Can I use the transcripts commercially?', faq_a14: 'Yes. Your recordings and transcripts are yours, and Whisper is released under the MIT licence. The free tool places no restriction on commercial use.',
     faq_q15: 'How does WaveOrbit compare with Otter, Notta, TurboScribe and VEED?', faq_a15: 'Those services upload your recording to their cloud and their free tiers are capped: Otter gives 3 lifetime file imports and 30-minute files, Notta limits conversations to 3 minutes, TurboScribe to 3 files a day and 30 minutes per file, and VEED watermarks free exports. WaveOrbit has no file or minute cap, never uploads your file and adds no watermark.',
     footer_tagline: '100% in your browser. No uploads, no accounts, no tracking.', footer_faq: 'FAQ', footer_about: 'About', footer_privacy: 'Privacy', footer_github: 'GitHub',
+    fallback_toast: 'WebGPU couldn’t start on this device, so WaveOrbit switched to WebAssembly. Please choose your file again.',
   },
 
   ko: {
@@ -218,8 +219,8 @@ const I18N = {
     drop_note: '100% 기기 내 처리 · 업로드 없음 · 가입 없음',
     drop_limit: 'MP3, WAV, M4A, OGG, FLAC, WebM, MP4, MOV · 최대 500 MB',
     set_model: '모델', set_language: '말한 언어', set_task: '작업',
-    model_tiny: 'Tiny · 빠름', model_tiny_sub: '메모·짧은 클립 · 최초 1회 약 45 MB',
-    model_base: 'Base · 더 정확', model_base_sub: '억양·소음에 강함 · 최초 1회 약 81 MB',
+    model_tiny: 'Tiny · 빠름', model_tiny_sub: '메모·짧은 클립 · 최초 1회 약 {mb} MB',
+    model_base: 'Base · 더 정확', model_base_sub: '억양·소음에 강함 · 최초 1회 약 {mb} MB',
     cached: '캐시됨',
     lang_auto: '자동 감지 (추천)',
     task_transcribe: '전사 · 원래 언어 그대로', task_translate: '영어로 번역',
@@ -297,7 +298,7 @@ const I18N = {
     faq_q4: '어떤 언어를 지원하나요?', faq_a4: 'Whisper는 한국어, 일본어, 중국어, 영어, 스페인어, 독일어, 프랑스어, 포르투갈어, 힌디어 등 99개 언어를 이해합니다. 언어를 자동 감지로 두거나 직접 고르면 정확도가 더 좋아집니다. 어떤 언어든 영어로 번역하는 옵션도 있습니다.',
     faq_q5: '전사 정확도는 어떤가요?', faq_a5: 'Whisper Tiny는 빠르고 깨끗한 음성에서 잘 동작하며, Base는 억양·소음·전문 용어에서 눈에 띄게 낫습니다. 깨끗한 한국어·영어 음성은 거의 정확하게 전사되지만 음성 인식기가 완벽하지는 않으니 이름·숫자·중요한 문장은 확인하세요. 더 정확한 Small 모델은 Pro용으로 예정되어 있습니다.',
     faq_q6: 'SRT·VTT 자막은 어떻게 받나요?', faq_a6: '모든 결과는 타임스탬프 구간으로 나옵니다. 각 줄을 수정한 뒤 SRT 다운로드, VTT 다운로드, TXT 다운로드를 누르세요. SRT와 VTT는 YouTube, Premiere, DaVinci Resolve 및 대부분의 플레이어·편집기가 쓰는 표준 시간 형식입니다.',
-    faq_q7: '첫 실행이 더 느린 이유는 무엇인가요?', faq_a7: '처음 쓰는 모델은 브라우저가 huggingface.co에서 Whisper 가중치를 다운로드해 캐시합니다(WebAssembly 기준 Tiny 약 45 MB, Base 약 81 MB; WebGPU는 fp16 가중치라 더 큼). 다음부터는 캐시에서 불러와 다운로드가 필요 없습니다.',
+    faq_q7: '첫 실행이 더 느린 이유는 무엇인가요?', faq_a7: '처음 쓰는 모델은 브라우저가 huggingface.co에서 Whisper 가중치를 다운로드해 캐시합니다(WebAssembly 기준 Tiny 약 45 MB, Base 약 81 MB; WebGPU는 fp32+q4 가중치로 약 124 MB / 210 MB). 다음부터는 캐시에서 불러와 다운로드가 필요 없습니다.',
     faq_q8: '오프라인·휴대폰에서도 되나요?', faq_a8: '페이지와 모델이 캐시된 뒤에는 인터넷 없이도 동작합니다. 휴대폰·태블릿도 짧은 클립은 전사할 수 있지만 느리고 메모리가 적습니다 — 긴 녹음에는 WebGPU가 되는 데스크톱 브라우저를 권장합니다.',
     faq_q9: '길이나 분 수 제한이 있나요?', faq_a9: '인위적인 제한은 없습니다. 파일은 최대 500 MB이고, 긴 녹음의 안정성을 위해 오디오를 30초 창과 5초 겹침으로 나눠 처리합니다. 실제로 전사할 수 있는 길이는 기기 속도와 메모리에 달려 있으며, CPU의 WebAssembly는 긴 오디오에서 실시간보다 느릴 수 있습니다.',
     faq_q10: '화자를 구분해 주나요?', faq_a10: '아직 아닙니다. 화자 분리는 이번 첫 버전의 범위 밖이라 모델이 누가 말했는지 알지 못합니다. 수동 화자 태깅은 로드맵에 있으며 Pro와 함께 제공될 수 있습니다.',
@@ -307,6 +308,7 @@ const I18N = {
     faq_q14: '전사 결과를 상업적으로 써도 되나요?', faq_a14: '네. 녹음과 전사 결과는 사용자의 것이며 Whisper는 MIT 라이선스입니다. 무료 도구는 상업적 사용에 제한을 두지 않습니다.',
     faq_q15: 'Otter, Notta, TurboScribe, VEED와 어떻게 다른가요?', faq_a15: '그 서비스들은 녹음을 클라우드에 업로드하고 무료 요금제에 제한이 있습니다: Otter는 평생 파일 가져오기 3회·파일당 30분, Notta는 대화당 3분, TurboScribe는 하루 3개·파일당 30분, VEED는 무료 내보내기에 워터마크를 넣습니다. WaveOrbit은 파일·분 제한이 없고, 파일을 업로드하지 않으며, 워터마크를 넣지 않습니다.',
     footer_tagline: '100% 브라우저에서. 업로드·계정·추적 없음.', footer_faq: 'FAQ', footer_about: '소개', footer_privacy: '개인정보', footer_github: 'GitHub',
+    fallback_toast: '이 기기에서 WebGPU를 시작하지 못해 WebAssembly로 전환했습니다. 파일을 다시 선택해 주세요.',
   },
 
   ja: {
@@ -323,8 +325,8 @@ const I18N = {
     drop_note: '100% 端末内で処理 · アップロードなし · アカウント不要',
     drop_limit: 'MP3, WAV, M4A, OGG, FLAC, WebM, MP4, MOV · 最大 500 MB',
     set_model: 'モデル', set_language: '話されている言語', set_task: 'タスク',
-    model_tiny: 'Tiny · 高速', model_tiny_sub: 'メモや短いクリップに · 初回のみ約 45 MB',
-    model_base: 'Base · 高精度', model_base_sub: '訛りや雑音に強い · 初回のみ約 81 MB',
+    model_tiny: 'Tiny · 高速', model_tiny_sub: 'メモや短いクリップに · 初回のみ約 {mb} MB',
+    model_base: 'Base · 高精度', model_base_sub: '訛りや雑音に強い · 初回のみ約 {mb} MB',
     cached: 'キャッシュ済み',
     lang_auto: '自動検出（おすすめ）',
     task_transcribe: '文字起こし · 元の言語のまま', task_translate: '英語に翻訳',
@@ -402,7 +404,7 @@ const I18N = {
     faq_q4: '対応言語は？', faq_a4: 'Whisper は韓国語・日本語・中国語・英語・スペイン語・ドイツ語・フランス語・ポルトガル語・ヒンディー語など 99 言語を理解します。言語は自動検出のままでも、話されている言語を選んでもよく、選ぶと精度が上がります。どの言語も英語に翻訳するオプションもあります。',
     faq_q5: '文字起こしの精度は？', faq_a5: 'Whisper Tiny は速く、はっきりした音声でよく動作します。Base は訛り・雑音・専門語で明らかに優れています。きれいな日本語や英語の音声はほぼ正確に書き起こせますが、音声認識は完璧ではないので名前・数字・重要な文は確認してください。高精度な Small モデルは Pro 向けに予定されています。',
     faq_q6: 'SRT・VTT 字幕はどうやって取得しますか？', faq_a6: '結果はすべてタイムスタンプ付きセグメントです。各行を編集してから SRT をダウンロード、VTT をダウンロード、TXT をダウンロードを押してください。SRT と VTT は YouTube、Premiere、DaVinci Resolve など多くのプレーヤー・編集ソフトの標準時間形式です。',
-    faq_q7: '初回だけ遅いのはなぜですか？', faq_a7: '初めて使うモデルは、ブラウザが huggingface.co から Whisper の重みをダウンロードしてキャッシュします（WebAssembly で Tiny 約 45 MB、Base 約 81 MB。WebGPU は fp16 のためより大きくなります）。次回からはキャッシュから読み込むのでダウンロード不要です。',
+    faq_q7: '初回だけ遅いのはなぜですか？', faq_a7: '初めて使うモデルは、ブラウザが huggingface.co から Whisper の重みをダウンロードしてキャッシュします（WebAssembly で Tiny 約 45 MB、Base 約 81 MB。WebGPU は fp32 + q4 の重みで約 124 MB / 210 MB）。次回からはキャッシュから読み込むのでダウンロード不要です。',
     faq_q8: 'オフラインやスマホでも使えますか？', faq_a8: 'ページとモデルがキャッシュされた後は、ネット接続なしでも動作します。スマホ・タブレットでも短いクリップなら文字起こしできますが、遅くメモリも少なめです — 長い録音には WebGPU の使えるデスクトップブラウザをおすすめします。',
     faq_q9: '長さや分の制限はありますか？', faq_a9: '人為的な上限はありません。ファイルは最大 500 MB、長い録音の安定のため音声は 30 秒の窓と 5 秒の重複で処理します。実際に書き起こせる長さは端末の速度とメモリ次第で、CPU の WebAssembly は長い音声では実時間より遅くなることがあります。',
     faq_q10: '話者を区別できますか？', faq_a10: 'まだできません。話者分離はこの初版の範囲外で、モデルは誰が話したかわかりません。手動の話者タグ付けはロードマップにあり、Pro とともに提供される可能性があります。',
@@ -412,6 +414,7 @@ const I18N = {
     faq_q14: '結果を商用利用してもよいですか？', faq_a14: 'はい。録音と文字起こしはあなたのもので、Whisper は MIT ライセンスです。無料ツールは商用利用に制限を設けていません。',
     faq_q15: 'Otter・Notta・TurboScribe・VEED との違いは？', faq_a15: 'それらは録音をクラウドにアップロードし、無料プランに制限があります：Otter は生涯 3 回のファイル取り込みと 1 ファイル 30 分、Notta は 1 会話 3 分、TurboScribe は 1 日 3 件と 1 ファイル 30 分、VEED は無料書き出しに透かしを入れます。WaveOrbit はファイル・分の上限がなく、アップロードも透かしもありません。',
     footer_tagline: '100% ブラウザ内で。アップロード・アカウント・追跡なし。', footer_faq: 'FAQ', footer_about: '概要', footer_privacy: 'プライバシー', footer_github: 'GitHub',
+    fallback_toast: 'この端末では WebGPU を起動できなかったため、WebAssembly に切り替えました。もう一度ファイルを選択してください。',
   },
 
   es: {
@@ -428,8 +431,8 @@ const I18N = {
     drop_note: '100% procesado en tu dispositivo · Sin subidas · Sin cuenta',
     drop_limit: 'MP3, WAV, M4A, OGG, FLAC, WebM, MP4, MOV · hasta 500 MB',
     set_model: 'Modelo', set_language: 'Idioma hablado', set_task: 'Tarea',
-    model_tiny: 'Tiny · rápido', model_tiny_sub: 'Notas y clips cortos · ~45 MB una sola vez',
-    model_base: 'Base · más preciso', model_base_sub: 'Acentos y ruido · ~81 MB una sola vez',
+    model_tiny: 'Tiny · rápido', model_tiny_sub: 'Notas y clips cortos · ~{mb} MB una sola vez',
+    model_base: 'Base · más preciso', model_base_sub: 'Acentos y ruido · ~{mb} MB una sola vez',
     cached: 'En caché',
     lang_auto: 'Detectar automáticamente (recomendado)',
     task_transcribe: 'Transcribir · idioma original', task_translate: 'Traducir al inglés',
@@ -507,7 +510,7 @@ const I18N = {
     faq_q4: '¿Qué idiomas son compatibles?', faq_a4: 'Whisper entiende 99 idiomas, incluidos coreano, japonés, chino, inglés, español, alemán, francés, portugués e hindi. Deja el idioma en Detección automática o elige el idioma hablado para mayor precisión. También puedes elegir Traducir al inglés para obtener una transcripción en inglés desde cualquier idioma.',
     faq_q5: '¿Qué precisión tiene la transcripción?', faq_a5: 'Whisper Tiny es rápido y funciona bien con voz clara; Base mejora notablemente con acentos, ruido y términos técnicos. La voz clara en inglés o español suele transcribirse casi a la perfección, pero ningún reconocedor es infalible: revisa nombres, números y frases importantes antes de publicar. Un modelo Small más preciso está planificado para Pro.',
     faq_q6: '¿Cómo obtengo subtítulos SRT o VTT?', faq_a6: 'Cada resultado se compone de segmentos con marcas de tiempo. Edita cualquier línea y pulsa Descargar SRT, Descargar VTT o Descargar TXT. SRT y VTT usan el formato de tiempo estándar que aceptan YouTube, Premiere, DaVinci Resolve y la mayoría de reproductores y editores.',
-    faq_q7: '¿Por qué la primera ejecución es más lenta?', faq_a7: 'La primera vez que usas un modelo, tu navegador descarga los pesos de Whisper desde huggingface.co (unos 45 MB para Tiny u 81 MB para Base en WebAssembly; pesos fp16 más grandes en WebGPU) y los guarda en caché. Las siguientes ejecuciones cargan desde la caché, sin descarga.',
+    faq_q7: '¿Por qué la primera ejecución es más lenta?', faq_a7: 'La primera vez que usas un modelo, tu navegador descarga los pesos de Whisper desde huggingface.co (unos 45 MB para Tiny u 81 MB para Base en WebAssembly; unos 124 MB o 210 MB con los pesos fp32 + q4 de WebGPU) y los guarda en caché. Las siguientes ejecuciones cargan desde la caché, sin descarga.',
     faq_q8: '¿Funciona sin conexión y en móviles?', faq_a8: 'Una vez que la página y el modelo están en caché, todo funciona sin conexión a internet. Los móviles y tabletas también pueden transcribir clips cortos, pero son más lentos y tienen menos memoria: se recomienda un navegador de escritorio con WebGPU para grabaciones largas.',
     faq_q9: '¿Hay límite de duración o de minutos?', faq_a9: 'No hay límite artificial. Los archivos pueden pesar hasta 500 MB y el audio se procesa en ventanas de 30 segundos con 5 segundos de solapamiento para mantener estables las grabaciones largas. La duración real que puedes transcribir depende de la velocidad y la memoria de tu dispositivo; WebAssembly en CPU puede ser más lento que el tiempo real en audio largo.',
     faq_q10: '¿Puede distinguir entre varios hablantes?', faq_a10: 'Todavía no. La diarización de hablantes queda fuera de esta primera versión: el modelo no sabe quién dijo qué. El etiquetado manual de hablantes está en la hoja de ruta y podría llegar con Pro.',
@@ -517,6 +520,7 @@ const I18N = {
     faq_q14: '¿Puedo usar las transcripciones comercialmente?', faq_a14: 'Sí. Tus grabaciones y transcripciones son tuyas y Whisper se publica bajo licencia MIT. La herramienta gratuita no pone restricciones al uso comercial.',
     faq_q15: '¿Cómo se compara WaveOrbit con Otter, Notta, TurboScribe y VEED?', faq_a15: 'Esos servicios suben tu grabación a su nube y sus planes gratuitos tienen límites: Otter da 3 importaciones de archivo de por vida y archivos de 30 minutos, Notta limita las conversaciones a 3 minutos, TurboScribe a 3 archivos al día y 30 minutos por archivo, y VEED pone marca de agua en las exportaciones gratuitas. WaveOrbit no tiene tope de archivos ni de minutos, nunca sube tu archivo y no añade marca de agua.',
     footer_tagline: '100% en tu navegador. Sin subidas, sin cuentas, sin rastreo.', footer_faq: 'FAQ', footer_about: 'Acerca de', footer_privacy: 'Privacidad', footer_github: 'GitHub',
+    fallback_toast: 'WebGPU no pudo iniciarse en este dispositivo, así que WaveOrbit cambió a WebAssembly. Vuelve a elegir tu archivo.',
   },
 
   de: {
@@ -533,8 +537,8 @@ const I18N = {
     drop_note: '100 % auf deinem Gerät verarbeitet · Kein Upload · Kein Konto',
     drop_limit: 'MP3, WAV, M4A, OGG, FLAC, WebM, MP4, MOV · bis 500 MB',
     set_model: 'Modell', set_language: 'Gesprochene Sprache', set_task: 'Aufgabe',
-    model_tiny: 'Tiny · schnell', model_tiny_sub: 'Notizen & kurze Clips · ~45 MB einmalig',
-    model_base: 'Base · genauer', model_base_sub: 'Akzente & Rauschen · ~81 MB einmalig',
+    model_tiny: 'Tiny · schnell', model_tiny_sub: 'Notizen & kurze Clips · ~{mb} MB einmalig',
+    model_base: 'Base · genauer', model_base_sub: 'Akzente & Rauschen · ~{mb} MB einmalig',
     cached: 'Im Cache',
     lang_auto: 'Automatisch erkennen (empfohlen)',
     task_transcribe: 'Transkribieren · Originalsprache', task_translate: 'Ins Englische übersetzen',
@@ -612,7 +616,7 @@ const I18N = {
     faq_q4: 'Welche Sprachen werden unterstützt?', faq_a4: 'Whisper versteht 99 Sprachen, darunter Koreanisch, Japanisch, Chinesisch, Englisch, Spanisch, Deutsch, Französisch, Portugiesisch und Hindi. Lass die Sprache auf Automatisch erkennen oder wähle die gesprochene Sprache selbst für die beste Genauigkeit. Mit Ins Englische übersetzen erhältst du aus jeder Sprache ein englisches Transkript.',
     faq_q5: 'Wie genau ist die Transkription?', faq_a5: 'Whisper Tiny ist schnell und funktioniert gut bei klarer Sprache; Base ist deutlich besser bei Akzenten, Rauschen und Fachbegriffen. Klare englische oder deutsche Sprache wird meist fast fehlerfrei transkribiert, aber kein Spracherkennungssystem ist unfehlbar — prüfe Namen, Zahlen und wichtige Zeilen vor der Veröffentlichung. Ein genaueres Small-Modell ist für Pro geplant.',
     faq_q6: 'Wie bekomme ich SRT- oder VTT-Untertitel?', faq_a6: 'Jedes Ergebnis besteht aus Segmenten mit Zeitstempeln. Bearbeite beliebige Zeilen und klicke dann auf SRT herunterladen, VTT herunterladen oder TXT herunterladen. SRT und VTT verwenden das Standard-Zeitformat, das YouTube, Premiere, DaVinci Resolve und die meisten Player und Editoren akzeptieren.',
-    faq_q7: 'Warum ist der erste Lauf langsamer?', faq_a7: 'Beim ersten Einsatz eines Modells lädt dein Browser die Whisper-Gewichte von huggingface.co (etwa 45 MB für Tiny oder 81 MB für Base mit WebAssembly; größere fp16-Gewichte mit WebGPU) und speichert sie im Cache. Spätere Läufe laden aus dem Cache, ohne Download.',
+    faq_q7: 'Warum ist der erste Lauf langsamer?', faq_a7: 'Beim ersten Einsatz eines Modells lädt dein Browser die Whisper-Gewichte von huggingface.co (etwa 45 MB für Tiny oder 81 MB für Base mit WebAssembly; etwa 124 MB bzw. 210 MB mit den fp32-+-q4-Gewichten für WebGPU) und speichert sie im Cache. Spätere Läufe laden aus dem Cache, ohne Download.',
     faq_q8: 'Funktioniert es offline und auf Smartphones?', faq_a8: 'Sobald Seite und Modell im Cache sind, funktioniert alles ohne Internetverbindung. Smartphones und Tablets können kurze Clips ebenfalls transkribieren, sind aber langsamer und haben weniger Speicher — für lange Aufnahmen wird ein Desktop-Browser mit WebGPU empfohlen.',
     faq_q9: 'Gibt es ein Längen- oder Minutenlimit?', faq_a9: 'Kein künstliches Limit. Einzelne Dateien können bis 500 MB groß sein, und Audio wird in 30-Sekunden-Fenstern mit 5 Sekunden Überlappung verarbeitet, damit lange Aufnahmen stabil bleiben. Wie lange eine Datei tatsächlich geht, hängt von Tempo und Speicher deines Geräts ab; WebAssembly auf der CPU kann bei langem Audio langsamer als Echtzeit sein.',
     faq_q10: 'Können verschiedene Sprecher gekennzeichnet werden?', faq_a10: 'Noch nicht. Sprechertrennung (Diarisierung) liegt außerhalb dieser ersten Version — das Modell weiß nicht, wer was gesagt hat. Manuelles Sprecher-Tagging steht auf der Roadmap und könnte mit Pro kommen.',
@@ -622,6 +626,7 @@ const I18N = {
     faq_q14: 'Darf ich die Transkripte kommerziell nutzen?', faq_a14: 'Ja. Deine Aufnahmen und Transkripte gehören dir, und Whisper steht unter der MIT-Lizenz. Das kostenlose Tool schränkt die kommerzielle Nutzung nicht ein.',
     faq_q15: 'Wie unterscheidet sich WaveOrbit von Otter, Notta, TurboScribe und VEED?', faq_a15: 'Diese Dienste laden deine Aufnahme in ihre Cloud und ihre kostenlosen Tarife sind begrenzt: Otter erlaubt 3 Datei-Importe insgesamt und Dateien bis 30 Minuten, Notta begrenzt Gespräche auf 3 Minuten, TurboScribe auf 3 Dateien pro Tag und 30 Minuten pro Datei, und VEED versieht kostenlose Exporte mit Wasserzeichen. WaveOrbit hat kein Datei- oder Minutenlimit, lädt niemals hoch und fügt kein Wasserzeichen hinzu.',
     footer_tagline: '100 % in deinem Browser. Keine Uploads, keine Konten, kein Tracking.', footer_faq: 'FAQ', footer_about: 'Über', footer_privacy: 'Datenschutz', footer_github: 'GitHub',
+    fallback_toast: 'WebGPU konnte auf diesem Gerät nicht gestartet werden, daher hat WaveOrbit auf WebAssembly umgeschaltet. Bitte wähle deine Datei erneut.',
   },
 };
 
@@ -656,7 +661,7 @@ const IDS = [
   'langSelect', 'navToggle', 'siteNav',
   'panelIdle', 'panelProcessing', 'panelResult', 'panelError',
   'dropzone', 'fileInput', 'chooseFileBtn',
-  'modelTiny', 'modelBase', 'langSelectVoice', 'taskSelect',
+  'modelTiny', 'modelBase', 'modelTinySub', 'modelBaseSub', 'langSelectVoice', 'taskSelect',
   'engineLine',
   'procFile', 'btnCancel', 'stepDecode', 'stepModel', 'stepDetect', 'stepTranscribe',
   'stepModelLabel',
@@ -815,10 +820,29 @@ async function detectDevice() {
   try {
     if (typeof navigator !== 'undefined' && navigator.gpu) {
       const adapter = await navigator.gpu.requestAdapter();
-      if (adapter) return 'webgpu';
+      if (adapter) {
+        // Some drivers / VMs expose an adapter that cannot create a device.
+        // Probe it first so ONNX Runtime never gets stuck on a broken WebGPU backend.
+        const dev = await adapter.requestDevice();
+        if (dev) {
+          try { if (typeof dev.destroy === 'function') dev.destroy(); } catch (_) { /* ignore */ }
+          return 'webgpu';
+        }
+      }
     }
   } catch (_) { /* ignore */ }
   return 'wasm';
+}
+
+function reloadWithWasm() {
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set('device', 'wasm');
+    url.searchParams.set('fallback', '1');
+    location.href = url.toString();
+  } catch (_) {
+    fail('model');
+  }
 }
 
 function engineName() {
@@ -826,9 +850,16 @@ function engineName() {
 }
 
 function updateEngineLine() {
-  if (!els.engineLine) return;
-  const desc = S.device === 'webgpu' ? t('engine_fast') : t('engine_compat');
-  els.engineLine.innerHTML = `${escapeHtml(t('engine_label'))}: <span class="engine-pill">${engineName()}</span> · ${escapeHtml(desc)}`;
+  if (els.engineLine) {
+    const desc = S.device === 'webgpu' ? t('engine_fast') : t('engine_compat');
+    els.engineLine.innerHTML = `${escapeHtml(t('engine_label'))}: <span class="engine-pill">${engineName()}</span> · ${escapeHtml(desc)}`;
+  }
+  updateModelSubLabels();
+}
+
+function updateModelSubLabels() {
+  if (els.modelTinySub) els.modelTinySub.textContent = t('model_tiny_sub', { mb: MODELS.tiny.mb[S.device] });
+  if (els.modelBaseSub) els.modelBaseSub.textContent = t('model_base_sub', { mb: MODELS.base.mb[S.device] });
 }
 
 async function isModelCached(modelKey, device) {
@@ -859,6 +890,7 @@ async function refreshCachedBadges() {
 
 env.allowLocalModels = false;
 env.useBrowserCache = true;
+env.logLevel = 'error';
 env.backends.onnx.wasm.wasmPaths = new URL('./vendor/ort/', import.meta.url).href;
 
 const pipeCache = new Map();
@@ -1155,8 +1187,8 @@ async function startTranscription(file) {
           if (st && token === S.runToken) updateModelProgress(st);
         });
       } catch (err2) {
-        console.warn('model load failed on wasm fallback', err2);
-        if (token === S.runToken) { setStep('Model', 'error'); fail('model'); }
+        console.warn('model load failed on wasm fallback — reloading with WebAssembly forced', err2);
+        if (token === S.runToken) reloadWithWasm();
         return;
       }
     } else {
@@ -1170,28 +1202,27 @@ async function startTranscription(file) {
   setStep('Model', 'done', S.modelCached ? `${t('cached')} · ${mb} MB` : `${mb} MB · ${Math.round((performance.now() - modelStart) / 100) / 10}s`);
   await refreshCachedBadges();
 
-  // 3. Detect language (when Auto-detect is selected)
-  let langCode = S.language;
-  if (S.language === 'auto') {
-    setStep('Detect', 'active');
-    try {
-      langCode = await detectLanguage(pipe, audio);
-    } catch (err) {
-      console.warn('language detection failed, defaulting to en', err);
-      langCode = 'en';
+  // 3 + 4. Detect language and transcribe (with a full WebGPU → WebAssembly retry)
+  const runInference = async (activePipe) => {
+    let langCode = S.language;
+    if (S.language === 'auto') {
+      setStep('Detect', 'active');
+      try {
+        langCode = await detectLanguage(activePipe, audio);
+      } catch (err) {
+        console.warn('language detection failed, defaulting to en', err);
+        langCode = 'en';
+      }
+      if (token !== S.runToken) return null;
+      S.detectedCode = langCode;
+      setStep('Detect', 'done', langDisplayName(langCode));
+    } else {
+      S.detectedCode = langCode;
+      setStep('Detect', 'done', langDisplayName(langCode));
     }
-    if (token !== S.runToken) return;
-    S.detectedCode = langCode;
-    setStep('Detect', 'done', langDisplayName(langCode));
-  } else {
-    S.detectedCode = langCode;
-    setStep('Detect', 'done', langDisplayName(langCode));
-  }
 
-  // 4. Transcribe
-  setStep('Transcribe', 'active');
-  const tStart = performance.now();
-  try {
+    setStep('Transcribe', 'active');
+    const tStart = performance.now();
     const opts = {
       task: S.task === 'translate' && langCode !== 'en' ? 'translate' : 'transcribe',
       return_timestamps: true,
@@ -1199,18 +1230,64 @@ async function startTranscription(file) {
       stride_length_s: 5,
     };
     if (langCode) opts.language = langCode;
-    const out = await pipe(audio, opts);
+    const out = await activePipe(audio, opts);
     S.transcribeMs = performance.now() - tStart;
-    S.elapsedMs = performance.now() - t0;
-    S.segments = buildSegments(out, S.duration);
-    if (token !== S.runToken) return;
-    setStep('Transcribe', 'done', `${(S.transcribeMs / 1000).toFixed(1)}s`);
-    S.busy = false;
-    showResult();
+    return out;
+  };
+
+  let out = null;
+  try {
+    out = await runInference(pipe);
+    if (out === null) return;
   } catch (err) {
-    console.warn('transcription failed', err);
-    if (token === S.runToken) { setStep('Transcribe', 'error'); fail('transcribe'); }
+    console.warn('inference failed on', device, err);
+    if (token !== S.runToken) return;
+    if (device !== 'webgpu') {
+      setStep('Transcribe', 'error');
+      fail('transcribe');
+      return;
+    }
+    // WebGPU loaded but crashed mid-run (weak / virtualised GPU): redo the run on WebAssembly
+    device = 'wasm';
+    S.device = 'wasm';
+    modelTracker = makeProgressTracker(S.model, device);
+    updateEngineLine();
+    await refreshCachedBadges();
+    S.modelCached = await isModelCached(S.model, device);
+    renderStepModelLabel();
+    setStep('Detect', 'pending', '');
+    setStep('Transcribe', 'pending', '');
+    if (token !== S.runToken) return;
+    try {
+      setStep('Model', 'active');
+      pipe = await loadPipeline(S.model, device, (ev) => {
+        const st = modelTracker.onEvent(ev);
+        if (st && token === S.runToken) updateModelProgress(st);
+      });
+    } catch (err2) {
+      console.warn('wasm fallback load failed after WebGPU inference error — reloading with WebAssembly forced', err2);
+      if (token === S.runToken) reloadWithWasm();
+      return;
+    }
+    if (token !== S.runToken) return;
+    setStep('Model', 'done', S.modelCached ? `${t('cached')} · ${MODELS[S.model].mb[device]} MB` : `${MODELS[S.model].mb[device]} MB`);
+    await refreshCachedBadges();
+    try {
+      out = await runInference(pipe);
+      if (out === null) return;
+    } catch (err3) {
+      console.warn('inference failed on wasm after fallback', err3);
+      if (token === S.runToken) { setStep('Transcribe', 'error'); fail('transcribe'); }
+      return;
+    }
   }
+
+  if (token !== S.runToken) return;
+  S.elapsedMs = performance.now() - t0;
+  S.segments = buildSegments(out, S.duration);
+  setStep('Transcribe', 'done', `${(S.transcribeMs / 1000).toFixed(1)}s`);
+  S.busy = false;
+  showResult();
 }
 
 function buildSegments(out, duration) {
@@ -1444,6 +1521,15 @@ async function init() {
   S.device = await detectDevice();
   updateEngineLine();
   await refreshCachedBadges();
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.get('fallback') === '1') {
+      params.delete('fallback');
+      const qs = params.toString();
+      history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`);
+      showToast(t('fallback_toast'));
+    }
+  } catch (_) { /* ignore */ }
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
