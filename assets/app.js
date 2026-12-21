@@ -14,6 +14,21 @@ const AUDIO_EXT = ['mp3', 'wav', 'm4a', 'ogg', 'oga', 'opus', 'flac', 'webm', 'm
 const SAMPLE_RATE = 16000;
 const HF_ROOT = 'https://huggingface.co/';
 
+/* ---------- WaveOrbit Pro (Gumroad lifetime license) ---------- */
+const GUMROAD_PRODUCT_URL = 'https://2chil.gumroad.com/l/waveorbit-pro';
+const GUMROAD_PRODUCT_ID = 'LwiYxwX74N4YheGT2MquFQ==';
+const GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
+const PRO_STORAGE_KEY = 'waveorbit_pro_license';
+const PRO_RECHECK_MS = 7 * 24 * 60 * 60 * 1000;
+const BATCH_MAX_FILES = 20;
+
+/* GA4 event helper: no-op when gtag is unavailable (and respects Consent Mode v2). */
+function track(name, params) {
+  try {
+    if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+  } catch (_) { /* analytics must never break the tool */ }
+}
+
 // Small tokenizer/config files fetched alongside every model (identical for Tiny and Base).
 const SMALL_FILES = {
   'added_tokens.json': 34604,
@@ -62,6 +77,23 @@ const MODELS = {
       },
     },
     mb: { wasm: 81, webgpu: 210 },
+  },
+  small: {
+    id: 'onnx-community/whisper-small',
+    label: 'Whisper Small',
+    pro: true,
+    dtype: { wasm: 'q8', webgpu: { encoder_model: 'fp32', decoder_model_merged: 'q4' } },
+    core: {
+      wasm: {
+        'onnx/encoder_model_quantized.onnx': 92326160,
+        'onnx/decoder_model_merged_quantized.onnx': 156750845,
+      },
+      webgpu: {
+        'onnx/encoder_model.onnx': 352825870,
+        'onnx/decoder_model_merged_q4.onnx': 233149327,
+      },
+    },
+    mb: { wasm: 253, webgpu: 590 },
   },
 };
 
@@ -203,6 +235,76 @@ const I18N = {
     faq_q15: 'How does WaveOrbit compare with Otter, Notta, TurboScribe and VEED?', faq_a15: 'Those services upload your recording to their cloud and their free tiers are capped: Otter gives 3 lifetime file imports and 30-minute files, Notta limits conversations to 3 minutes, TurboScribe to 3 files a day and 30 minutes per file, and VEED watermarks free exports. WaveOrbit has no file or minute cap, never uploads your file and adds no watermark.',
     footer_tagline: '100% in your browser. No uploads, no accounts, no tracking.', footer_faq: 'FAQ', footer_about: 'About', footer_privacy: 'Privacy', footer_github: 'GitHub',
     fallback_toast: 'WebGPU couldn’t start on this device, so WaveOrbit switched to WebAssembly. Please choose your file again.',
+
+    /* ---- Pro · batch · consent overrides (2026-12-22) ---- */
+    nav_guides: 'Guides', footer_guides: 'Guides',
+    guides_kicker: 'Guides', guides_title: 'Audio & video transcription guides', guides_lead: 'Short, practical guides for common transcription jobs — all done locally in your browser.',
+    mode_single: 'Single file', mode_batch: 'Batch', pro_word: 'Pro',
+    model_small: 'Small · best accuracy', model_small_sub: 'Accents & technical words · ~{mb} MB one-time',
+    btn_csv: 'Download CSV', btn_json: 'Download JSON', btn_docx: 'Download DOCX',
+    batch_drop_title: 'Drop audio or video files here',
+    batch_drop_sub: 'or choose files — each file is processed locally, never uploaded.',
+    batch_choose: 'Choose files',
+    batch_limit: 'Up to 20 files · audio & video · up to 500 MB each',
+    batch_queue: 'Queue', batch_empty: 'No files queued yet.',
+    batch_run: 'Transcribe all', batch_zip: 'Download ZIP', batch_clear: 'Clear',
+    batch_remove: 'Remove', batch_status_queued: 'Queued', batch_status_decoding: 'Decoding', batch_status_transcribing: 'Transcribing', batch_status_done: 'Done', batch_status_error: 'Failed',
+    batch_done_summary: '{done} of {total} files transcribed', batch_zip_done: 'Downloaded {name} · {n} files · {size}',
+    batch_toast_added: '{n} file(s) added to the queue', batch_toast_max: 'Only the first {n} files were added.',
+    batch_need_files: 'Add at least one file first.', batch_none_done: 'No finished transcripts yet.',
+    batch_err_decode: 'Could not decode this audio.', batch_err_transcribe: 'Transcription failed.',
+    pro_badge: '$9 one-time · lifetime license',
+    pro_lead: 'One-time $9 lifetime license for heavier workflows. The free tool stays free and unlimited.',
+    pro1: 'Batch queue: transcribe up to 20 files in a row and download them as one ZIP',
+    pro2: 'High-accuracy Whisper Small model (~253 MB one-time on WebAssembly, ~590 MB on WebGPU)',
+    pro3: 'CSV, JSON with timestamps and DOCX export for spreadsheets and Word',
+    pro4: 'One license key works on every browser and device — no account, no subscription',
+    pro_note: 'Checkout is handled securely by Gumroad.',
+    pro_fineprint: 'Checkout is handled securely by Gumroad (card, PayPal and local methods; VAT may apply). License keys are verified with Gumroad’s license API — your audio is never sent anywhere. Free single-file transcription stays free forever.',
+    pro_price_note: 'one-time · lifetime license',
+    pro_buy_btn: 'Buy WaveOrbit Pro — $9',
+    pro_activate_btn: 'Already bought? Activate license',
+    pro_btn_manage: 'Manage license',
+    pro_state_free: 'Free plan · unlimited single-file transcription',
+    pro_state_active: 'Pro is active on this browser · license {key}',
+    pro_modal_title: 'Unlock WaveOrbit Pro',
+    pro_modal_lead: 'One-time payment. One license key works on every browser and device you use.',
+    pro_modal_li1: 'Batch queue (up to 20 files) + one-click ZIP download',
+    pro_modal_li2: 'Whisper Small model unlocked',
+    pro_modal_li3: 'CSV, JSON and DOCX structured exports',
+    pro_modal_buy_note: 'Secure checkout on Gumroad · card, PayPal & local methods',
+    pro_modal_divider: 'Already bought? Activate your license',
+    pro_license_label: 'License key',
+    pro_license_ph: 'Paste your Gumroad license key',
+    pro_btn_activate: 'Activate license',
+    pro_btn_deactivate: 'Deactivate this browser',
+    pro_active_heading: 'Pro is active on this browser.',
+    pro_close: 'Close',
+    pro_err_empty: 'Paste your Gumroad license key first.',
+    pro_err_short: 'That doesn’t look like a Gumroad license key. Paste the full key from your receipt.',
+    pro_verifying: 'Verifying your license with Gumroad…',
+    pro_err_invalid: 'That license key wasn’t recognized for WaveOrbit Pro. Check for typos and paste the key from your Gumroad receipt.',
+    pro_err_network: 'Couldn’t reach Gumroad to verify the key. Check your connection and try again.',
+    pro_err_refunded: 'This license was refunded and is no longer active.',
+    pro_err_chargeback: 'This license was charged back and is no longer active.',
+    pro_err_disputed: 'This license is under a payment dispute and is not active.',
+    pro_err_other_product: 'This key belongs to a different product.',
+    pro_ok_activated: 'Pro unlocked on this browser. Batch queue, Whisper Small and CSV/JSON/DOCX export are ready.',
+    pro_toast_activated: 'Pro unlocked on this browser.',
+    pro_toast_deactivated: 'Pro deactivated on this browser.',
+    pro_revalidate_invalid: 'This Pro license is no longer valid. Please check your Gumroad receipt.',
+    pro_gate_small: 'The Whisper Small model is part of WaveOrbit Pro.',
+    pro_gate_batch: 'Batch transcription with ZIP download is part of WaveOrbit Pro.',
+    pro_gate_csv: 'CSV export is part of WaveOrbit Pro.',
+    pro_gate_json: 'JSON export is part of WaveOrbit Pro.',
+    pro_gate_docx: 'DOCX export is part of WaveOrbit Pro.',
+    proof_r5v: 'No account · analytics only with your consent',
+    proof_r6: 'Pro license key', proof_r6v: 'Stored only in this browser when you activate Pro',
+    v_price_ours: 'Free · Pro $9 once',
+    footer_tagline: '100% in your browser. No uploads, no accounts. Analytics only with your consent.',
+    faq_a5: 'Whisper Tiny is quick and works well on clear speech; Base is noticeably better with accents, noise and technical words; the Pro-only Whisper Small model is the most accurate of the three. Clean English or Korean speech is usually transcribed almost perfectly, but no speech recogniser is infallible — review names, numbers and important lines before publishing.',
+    faq_a11: 'Your browser’s Cache Storage holds the downloaded Whisper model files (so later runs open instantly). localStorage stores only your cookie-consent choice (waveorbit_consent) and, if you activate Pro, your license key (waveorbit_pro_license). There is no account, and Google Analytics cookies are used only if you accept them in the cookie banner.',
+    faq_a12: 'WaveOrbit Pro is an optional one-time $9 lifetime licence: a batch queue for up to 20 audio/video files with one-click ZIP download, the higher-accuracy Whisper Small model, and structured CSV, JSON (with segment timestamps) and DOCX export. Buy it on Gumroad and paste your license key in ‘Already bought? Activate license’. The free tool remains free and unlimited.',
   },
 
   ko: {
@@ -309,6 +411,76 @@ const I18N = {
     faq_q15: 'Otter, Notta, TurboScribe, VEED와 어떻게 다른가요?', faq_a15: '그 서비스들은 녹음을 클라우드에 업로드하고 무료 요금제에 제한이 있습니다: Otter는 평생 파일 가져오기 3회·파일당 30분, Notta는 대화당 3분, TurboScribe는 하루 3개·파일당 30분, VEED는 무료 내보내기에 워터마크를 넣습니다. WaveOrbit은 파일·분 제한이 없고, 파일을 업로드하지 않으며, 워터마크를 넣지 않습니다.',
     footer_tagline: '100% 브라우저에서. 업로드·계정·추적 없음.', footer_faq: 'FAQ', footer_about: '소개', footer_privacy: '개인정보', footer_github: 'GitHub',
     fallback_toast: '이 기기에서 WebGPU를 시작하지 못해 WebAssembly로 전환했습니다. 파일을 다시 선택해 주세요.',
+
+    /* ---- Pro · batch · consent overrides (2026-12-22) ---- */
+    nav_guides: '가이드', footer_guides: '가이드',
+    guides_kicker: '가이드', guides_title: '음성·영상 전사 가이드', guides_lead: '자주 쓰는 전사 작업을 위한 짧고 실용적인 가이드 — 모두 브라우저에서 로컬로 처리됩니다.',
+    mode_single: '단일 파일', mode_batch: '배치', pro_word: 'Pro',
+    model_small: 'Small · 최고 정확도', model_small_sub: '억양·전문 용어 · 1회 {mb} MB',
+    btn_csv: 'CSV 다운로드', btn_json: 'JSON 다운로드', btn_docx: 'DOCX 다운로드',
+    batch_drop_title: '음성·영상 파일을 여기에 여러 개 놓으세요',
+    batch_drop_sub: '또는 파일을 선택하세요 — 각 파일은 기기에서 로컬로 처리되며 업로드되지 않습니다.',
+    batch_choose: '파일 선택',
+    batch_limit: '최대 20개 · 음성·영상 · 파일당 최대 500 MB',
+    batch_queue: '대기열', batch_empty: '아직 추가된 파일이 없습니다.',
+    batch_run: '전체 전사 시작', batch_zip: 'ZIP 다운로드', batch_clear: '지우기',
+    batch_remove: '제거', batch_status_queued: '대기 중', batch_status_decoding: '디코딩 중', batch_status_transcribing: '전사 중', batch_status_done: '완료', batch_status_error: '실패',
+    batch_done_summary: '{total}개 중 {done}개 파일 전사 완료', batch_zip_done: '{name} 다운로드 완료 · 파일 {n}개 · {size}',
+    batch_toast_added: '대기열에 {n}개 파일 추가', batch_toast_max: '처음 {n}개 파일만 추가했습니다.',
+    batch_need_files: '먼저 파일을 하나 이상 추가하세요.', batch_none_done: '완료된 전사가 아직 없습니다.',
+    batch_err_decode: '이 오디오를 디코딩하지 못했습니다.', batch_err_transcribe: '전사에 실패했습니다.',
+    pro_badge: '$9 일회성 · 평생 라이선스',
+    pro_lead: '무거운 작업을 위한 $9 일회성 평생 라이선스. 무료 도구는 계속 무료·무제한입니다.',
+    pro1: '배치 대기열: 최대 20개 파일을 연달아 전사하고 ZIP 하나로 다운로드',
+    pro2: '고정확도 Whisper Small 모델 (WebAssembly 1회 약 253 MB, WebGPU 약 590 MB)',
+    pro3: '스프레드시트·워드용 CSV, 타임스탬프 JSON, DOCX 내보내기',
+    pro4: '라이선스 키 하나로 모든 브라우저·기기에서 사용 — 계정·구독 없음',
+    pro_note: '결제는 Gumroad에서 안전하게 처리됩니다.',
+    pro_fineprint: '결제는 Gumroad에서 안전하게 처리됩니다(카드, PayPal, 지역 결제 수단, VAT 적용 가능). 라이선스 키는 Gumroad 라이선스 API로 검증되며 오디오는 어디에도 전송되지 않습니다. 무료 단일 파일 전사는 계속 무료입니다.',
+    pro_price_note: '일회성 · 평생 라이선스',
+    pro_buy_btn: 'WaveOrbit Pro 구매 — $9',
+    pro_activate_btn: '이미 구매하셨나요? 라이선스 활성화',
+    pro_btn_manage: '라이선스 관리',
+    pro_state_free: '무료 플랜 · 단일 파일 무제한 전사',
+    pro_state_active: '이 브라우저에서 Pro 활성화됨 · 라이선스 {key}',
+    pro_modal_title: 'WaveOrbit Pro 활성화',
+    pro_modal_lead: '일회성 결제입니다. 라이선스 키 하나로 사용하는 모든 브라우저와 기기에서 쓸 수 있습니다.',
+    pro_modal_li1: '배치 대기열(최대 20개) + 클릭 한 번 ZIP 다운로드',
+    pro_modal_li2: 'Whisper Small 모델 잠금 해제',
+    pro_modal_li3: 'CSV, JSON, DOCX 구조화 내보내기',
+    pro_modal_buy_note: 'Gumroad 보안 결제 · 카드, PayPal, 지역 결제 수단',
+    pro_modal_divider: '이미 구매하셨나요? 라이선스 활성화',
+    pro_license_label: '라이선스 키',
+    pro_license_ph: 'Gumroad 라이선스 키를 붙여넣으세요',
+    pro_btn_activate: '라이선스 활성화',
+    pro_btn_deactivate: '이 브라우저에서 비활성화',
+    pro_active_heading: '이 브라우저에서 Pro가 활성화되어 있습니다.',
+    pro_close: '닫기',
+    pro_err_empty: '먼저 Gumroad 라이선스 키를 붙여넣으세요.',
+    pro_err_short: 'Gumroad 라이선스 키 형식이 아닙니다. 영수증에 있는 전체 키를 붙여넣으세요.',
+    pro_verifying: 'Gumroad에서 라이선스를 확인하는 중…',
+    pro_err_invalid: 'WaveOrbit Pro 라이선스 키로 인식되지 않았습니다. 오타를 확인하고 Gumroad 영수증의 키를 붙여넣으세요.',
+    pro_err_network: 'Gumroad에 연결해 키를 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.',
+    pro_err_refunded: '환불된 라이선스라 더 이상 활성 상태가 아닙니다.',
+    pro_err_chargeback: '지급 거절(차지백)된 라이선스라 더 이상 활성 상태가 아닙니다.',
+    pro_err_disputed: '결제 분쟁 중인 라이선스라 활성 상태가 아닙니다.',
+    pro_err_other_product: '다른 제품의 라이선스 키입니다.',
+    pro_ok_activated: '이 브라우저에서 Pro가 활성화되었습니다. 배치 대기열, Whisper Small, CSV/JSON/DOCX 내보내기를 사용할 수 있습니다.',
+    pro_toast_activated: '이 브라우저에서 Pro가 활성화되었습니다.',
+    pro_toast_deactivated: '이 브라우저에서 Pro가 비활성화되었습니다.',
+    pro_revalidate_invalid: 'Pro 라이선스가 더 이상 유효하지 않습니다. Gumroad 영수증을 확인하세요.',
+    pro_gate_small: 'Whisper Small 모델은 WaveOrbit Pro에 포함되어 있습니다.',
+    pro_gate_batch: '배치 전사와 ZIP 다운로드는 WaveOrbit Pro에 포함되어 있습니다.',
+    pro_gate_csv: 'CSV 내보내기는 WaveOrbit Pro에 포함되어 있습니다.',
+    pro_gate_json: 'JSON 내보내기는 WaveOrbit Pro에 포함되어 있습니다.',
+    pro_gate_docx: 'DOCX 내보내기는 WaveOrbit Pro에 포함되어 있습니다.',
+    proof_r5v: '계정 없음 · 동의한 경우에만 분석',
+    proof_r6: 'Pro 라이선스 키', proof_r6v: 'Pro 활성화 시 이 브라우저에만 저장',
+    v_price_ours: '무료 · Pro $9 1회',
+    footer_tagline: '100% 브라우저 안에서. 업로드 없음, 계정 없음. 동의한 경우에만 분석.',
+    faq_a5: 'Whisper Tiny는 빠르고 깨끗한 음성에서 잘 동작합니다. Base는 억양·소음·전문 용어에서 눈에 띄게 낫고, Pro 전용 Whisper Small이 셋 중 가장 정확합니다. 깨끗한 영어·한국어 음성은 대체로 거의 정확하게 전사되지만 어떤 음성 인식기든 완벽하지는 않으니 이름·숫자·중요한 문장은 게시 전에 확인하세요.',
+    faq_a11: '브라우저 Cache Storage에는 내려받은 Whisper 모델 파일이 저장되어 다음 실행이 즉시 열립니다. localStorage에는 쿠키 동의 선택(waveorbit_consent)과, Pro를 활성화한 경우 라이선스 키(waveorbit_pro_license)만 저장됩니다. 계정은 없고, Google Analytics 쿠키는 쿠키 배너에서 동의한 경우에만 사용됩니다.',
+    faq_a12: 'WaveOrbit Pro는 $9 일회성 평생 라이선스(선택)입니다. 최대 20개 음성·영상 파일을 한 번에 처리하는 배치 대기열과 ZIP 다운로드, 정확도가 더 높은 Whisper Small 모델, 구조화된 CSV·JSON(구간 타임스탬프 포함)·DOCX 내보내기를 제공합니다. Gumroad에서 구매한 뒤 ‘이미 구매하셨나요? 라이선스 활성화’에서 키를 붙여넣으세요. 무료 도구는 계속 무료·무제한입니다.',
   },
 
   ja: {
@@ -415,6 +587,76 @@ const I18N = {
     faq_q15: 'Otter・Notta・TurboScribe・VEED との違いは？', faq_a15: 'それらは録音をクラウドにアップロードし、無料プランに制限があります：Otter は生涯 3 回のファイル取り込みと 1 ファイル 30 分、Notta は 1 会話 3 分、TurboScribe は 1 日 3 件と 1 ファイル 30 分、VEED は無料書き出しに透かしを入れます。WaveOrbit はファイル・分の上限がなく、アップロードも透かしもありません。',
     footer_tagline: '100% ブラウザ内で。アップロード・アカウント・追跡なし。', footer_faq: 'FAQ', footer_about: '概要', footer_privacy: 'プライバシー', footer_github: 'GitHub',
     fallback_toast: 'この端末では WebGPU を起動できなかったため、WebAssembly に切り替えました。もう一度ファイルを選択してください。',
+
+    /* ---- Pro · batch · consent overrides (2026-12-22) ---- */
+    nav_guides: 'ガイド', footer_guides: 'ガイド',
+    guides_kicker: 'ガイド', guides_title: '音声・動画文字起こしガイド', guides_lead: 'よくある文字起こし作業のための短く実用的なガイド — すべてブラウザ内でローカルに処理されます。',
+    mode_single: '単一ファイル', mode_batch: 'バッチ', pro_word: 'Pro',
+    model_small: 'Small · 最高精度', model_small_sub: '訛り・専門用語 · 初回 {mb} MB',
+    btn_csv: 'CSV をダウンロード', btn_json: 'JSON をダウンロード', btn_docx: 'DOCX をダウンロード',
+    batch_drop_title: '音声・動画ファイルをここに複数ドロップ',
+    batch_drop_sub: 'またはファイルを選択 — 各ファイルは端末内でローカルに処理され、アップロードされません。',
+    batch_choose: 'ファイルを選択',
+    batch_limit: '最大 20 ファイル · 音声・動画 · 各 500 MB まで',
+    batch_queue: 'キュー', batch_empty: 'キューにファイルがありません。',
+    batch_run: 'すべて文字起こし', batch_zip: 'ZIP をダウンロード', batch_clear: 'クリア',
+    batch_remove: '削除', batch_status_queued: '待機中', batch_status_decoding: 'デコード中', batch_status_transcribing: '文字起こし中', batch_status_done: '完了', batch_status_error: '失敗',
+    batch_done_summary: '{total} 件中 {done} 件を文字起こし', batch_zip_done: '{name} をダウンロード · {n} ファイル · {size}',
+    batch_toast_added: '{n} ファイルをキューに追加しました', batch_toast_max: '最初の {n} ファイルのみ追加しました。',
+    batch_need_files: '先にファイルを 1 つ以上追加してください。', batch_none_done: '完了した文字起こしはまだありません。',
+    batch_err_decode: 'この音声をデコードできませんでした。', batch_err_transcribe: '文字起こしに失敗しました。',
+    pro_badge: '$9 一回払い · 永続ライセンス',
+    pro_lead: '重い作業のための $9 一回払いの永続ライセンス。無料ツールは無料・無制限のままです。',
+    pro1: 'バッチキュー：最大 20 ファイルを続けて文字起こし、1 つの ZIP でダウンロード',
+    pro2: '高精度 Whisper Small モデル（WebAssembly で約 253 MB、WebGPU で約 590 MB の初回ダウンロード）',
+    pro3: 'スプレッドシート・Word 向けの CSV、タイムスタンプ付き JSON、DOCX 書き出し',
+    pro4: 'ライセンスキー 1 つで使うすべてのブラウザ・端末に対応 — アカウントもサブスクも不要',
+    pro_note: '決済は Gumroad で安全に処理されます。',
+    pro_fineprint: '決済は Gumroad で安全に処理されます（カード、PayPal、地域の支払い方法、VAT がかかる場合があります）。ライセンスキーは Gumroad のライセンス API で検証され、音声はどこにも送信されません。無料の単一ファイル文字起こしはこれからも無料です。',
+    pro_price_note: '一回払い · 永続ライセンス',
+    pro_buy_btn: 'WaveOrbit Pro を購入 — $9',
+    pro_activate_btn: '購入済みですか？ライセンスを有効化',
+    pro_btn_manage: 'ライセンスを管理',
+    pro_state_free: '無料プラン · 単一ファイルの無制限文字起こし',
+    pro_state_active: 'このブラウザで Pro が有効です · ライセンス {key}',
+    pro_modal_title: 'WaveOrbit Pro を有効にする',
+    pro_modal_lead: '一回払いです。ライセンスキー 1 つで、お使いのすべてのブラウザと端末で使えます。',
+    pro_modal_li1: 'バッチキュー（最大 20 ファイル）+ ワンクリック ZIP ダウンロード',
+    pro_modal_li2: 'Whisper Small モデルのロック解除',
+    pro_modal_li3: 'CSV・JSON・DOCX の構造化書き出し',
+    pro_modal_buy_note: 'Gumroad の安全な決済 · カード、PayPal、地域の支払い方法',
+    pro_modal_divider: '購入済みですか？ライセンスを有効化',
+    pro_license_label: 'ライセンスキー',
+    pro_license_ph: 'Gumroad のライセンスキーを貼り付け',
+    pro_btn_activate: 'ライセンスを有効化',
+    pro_btn_deactivate: 'このブラウザで無効化',
+    pro_active_heading: 'このブラウザで Pro が有効です。',
+    pro_close: '閉じる',
+    pro_err_empty: '先に Gumroad のライセンスキーを貼り付けてください。',
+    pro_err_short: 'Gumroad のライセンスキーの形式ではありません。領収書のキー全体を貼り付けてください。',
+    pro_verifying: 'Gumroad でライセンスを確認しています…',
+    pro_err_invalid: 'WaveOrbit Pro のライセンスキーとして認識されませんでした。入力ミスを確認し、Gumroad の領収書からキーを貼り付けてください。',
+    pro_err_network: 'Gumroad に接続してキーを確認できませんでした。接続を確認して再試行してください。',
+    pro_err_refunded: 'このライセンスは返金済みのため有効ではありません。',
+    pro_err_chargeback: 'このライセンスはチャージバック済みのため有効ではありません。',
+    pro_err_disputed: 'このライセンスは支払い係争中のため有効ではありません。',
+    pro_err_other_product: '別の製品のキーです。',
+    pro_ok_activated: 'このブラウザで Pro が有効になりました。バッチキュー、Whisper Small、CSV/JSON/DOCX 書き出しが使えます。',
+    pro_toast_activated: 'このブラウザで Pro を有効にしました。',
+    pro_toast_deactivated: 'このブラウザで Pro を無効にしました。',
+    pro_revalidate_invalid: 'この Pro ライセンスは無効になりました。Gumroad の領収書を確認してください。',
+    pro_gate_small: 'Whisper Small モデルは WaveOrbit Pro に含まれています。',
+    pro_gate_batch: 'バッチ文字起こしと ZIP ダウンロードは WaveOrbit Pro に含まれています。',
+    pro_gate_csv: 'CSV 書き出しは WaveOrbit Pro に含まれています。',
+    pro_gate_json: 'JSON 書き出しは WaveOrbit Pro に含まれています。',
+    pro_gate_docx: 'DOCX 書き出しは WaveOrbit Pro に含まれています。',
+    proof_r5v: 'アカウントなし · 同意した場合のみ分析',
+    proof_r6: 'Pro ライセンスキー', proof_r6v: 'Pro を有効化したときだけこのブラウザに保存',
+    v_price_ours: '無料 · Pro $9 一回',
+    footer_tagline: '100% ブラウザ内。アップロードなし、アカウントなし。分析は同意した場合のみ。',
+    faq_a5: 'Whisper Tiny は速く、クリアな音声で得意です。Base は訛り・雑音・専門用語で明らかに良く、Pro 限定の Whisper Small が 3 つの中で最も正確です。クリアな英語・韓国語の音声はほぼ正確に文字起こしできますが、音声認識に完璧はありません — 名前・数字・重要な行は公開前に確認してください。',
+    faq_a11: 'ブラウザの Cache Storage にはダウンロードした Whisper モデルのファイルが保存され、次回はすぐに開けます。localStorage にはクッキー同意の選択（waveorbit_consent）と、Pro を有効化した場合はライセンスキー（waveorbit_pro_license）だけが保存されます。アカウントはなく、Google Analytics のクッキーはクッキーバナーで同意した場合だけ使われます。',
+    faq_a12: 'WaveOrbit Pro は任意の $9 一回払いの永続ライセンスです：最大 20 個の音声・動画ファイルをまとめて処理するバッチキューと ZIP ダウンロード、より高精度な Whisper Small モデル、構造化された CSV・JSON（区間タイムスタンプ付き）・DOCX 書き出しが含まれます。Gumroad で購入し、「購入済みですか？ライセンスを有効化」にキーを貼り付けてください。無料ツールは無料・無制限のままです。',
   },
 
   es: {
@@ -521,6 +763,76 @@ const I18N = {
     faq_q15: '¿Cómo se compara WaveOrbit con Otter, Notta, TurboScribe y VEED?', faq_a15: 'Esos servicios suben tu grabación a su nube y sus planes gratuitos tienen límites: Otter da 3 importaciones de archivo de por vida y archivos de 30 minutos, Notta limita las conversaciones a 3 minutos, TurboScribe a 3 archivos al día y 30 minutos por archivo, y VEED pone marca de agua en las exportaciones gratuitas. WaveOrbit no tiene tope de archivos ni de minutos, nunca sube tu archivo y no añade marca de agua.',
     footer_tagline: '100% en tu navegador. Sin subidas, sin cuentas, sin rastreo.', footer_faq: 'FAQ', footer_about: 'Acerca de', footer_privacy: 'Privacidad', footer_github: 'GitHub',
     fallback_toast: 'WebGPU no pudo iniciarse en este dispositivo, así que WaveOrbit cambió a WebAssembly. Vuelve a elegir tu archivo.',
+
+    /* ---- Pro · batch · consent overrides (2026-12-22) ---- */
+    nav_guides: 'Guías', footer_guides: 'Guías',
+    guides_kicker: 'Guías', guides_title: 'Guías de transcripción de audio y vídeo', guides_lead: 'Guías breves y prácticas para trabajos habituales de transcripción — todo se procesa localmente en tu navegador.',
+    mode_single: 'Un archivo', mode_batch: 'Lote', pro_word: 'Pro',
+    model_small: 'Small · máxima precisión', model_small_sub: 'Acentos y términos técnicos · ~{mb} MB una vez',
+    btn_csv: 'Descargar CSV', btn_json: 'Descargar JSON', btn_docx: 'Descargar DOCX',
+    batch_drop_title: 'Suelta aquí varios archivos de audio o vídeo',
+    batch_drop_sub: 'o elige archivos — cada archivo se procesa localmente, nunca se sube.',
+    batch_choose: 'Elegir archivos',
+    batch_limit: 'Hasta 20 archivos · audio y vídeo · hasta 500 MB cada uno',
+    batch_queue: 'Cola', batch_empty: 'Aún no hay archivos en la cola.',
+    batch_run: 'Transcribir todo', batch_zip: 'Descargar ZIP', batch_clear: 'Borrar',
+    batch_remove: 'Quitar', batch_status_queued: 'En cola', batch_status_decoding: 'Decodificando', batch_status_transcribing: 'Transcribiendo', batch_status_done: 'Hecho', batch_status_error: 'Falló',
+    batch_done_summary: '{done} de {total} archivos transcritos', batch_zip_done: 'Descargado {name} · {n} archivos · {size}',
+    batch_toast_added: '{n} archivo(s) añadido(s) a la cola', batch_toast_max: 'Solo se añadieron los primeros {n} archivos.',
+    batch_need_files: 'Añade al menos un archivo primero.', batch_none_done: 'Aún no hay transcripciones terminadas.',
+    batch_err_decode: 'No se pudo decodificar este audio.', batch_err_transcribe: 'La transcripción falló.',
+    pro_badge: '$9 pago único · licencia de por vida',
+    pro_lead: 'Licencia de por vida por $9 una sola vez para trabajos más intensos. La herramienta gratuita sigue siendo gratis e ilimitada.',
+    pro1: 'Cola por lotes: transcribe hasta 20 archivos seguidos y descárgalos en un ZIP',
+    pro2: 'Modelo Whisper Small de alta precisión (~253 MB una vez en WebAssembly, ~590 MB en WebGPU)',
+    pro3: 'Exportación CSV, JSON con marcas de tiempo y DOCX para hojas de cálculo y Word',
+    pro4: 'Una clave de licencia para todos tus navegadores y dispositivos — sin cuenta ni suscripción',
+    pro_note: 'El pago se gestiona de forma segura en Gumroad.',
+    pro_fineprint: 'El pago se gestiona de forma segura en Gumroad (tarjeta, PayPal y métodos locales; puede aplicarse IVA). Las claves se verifican con la API de licencias de Gumroad — tu audio nunca se envía a ningún sitio. La transcripción gratuita de un archivo sigue siendo gratis para siempre.',
+    pro_price_note: 'pago único · licencia de por vida',
+    pro_buy_btn: 'Comprar WaveOrbit Pro — $9',
+    pro_activate_btn: '¿Ya lo compraste? Activar licencia',
+    pro_btn_manage: 'Gestionar licencia',
+    pro_state_free: 'Plan gratuito · transcripción ilimitada de un archivo',
+    pro_state_active: 'Pro está activo en este navegador · licencia {key}',
+    pro_modal_title: 'Desbloquear WaveOrbit Pro',
+    pro_modal_lead: 'Pago único. Una clave de licencia funciona en todos los navegadores y dispositivos que uses.',
+    pro_modal_li1: 'Cola por lotes (hasta 20 archivos) + descarga ZIP con un clic',
+    pro_modal_li2: 'Modelo Whisper Small desbloqueado',
+    pro_modal_li3: 'Exportación estructurada CSV, JSON y DOCX',
+    pro_modal_buy_note: 'Pago seguro en Gumroad · tarjeta, PayPal y métodos locales',
+    pro_modal_divider: '¿Ya lo compraste? Activa tu licencia',
+    pro_license_label: 'Clave de licencia',
+    pro_license_ph: 'Pega tu clave de licencia de Gumroad',
+    pro_btn_activate: 'Activar licencia',
+    pro_btn_deactivate: 'Desactivar este navegador',
+    pro_active_heading: 'Pro está activo en este navegador.',
+    pro_close: 'Cerrar',
+    pro_err_empty: 'Pega primero tu clave de licencia de Gumroad.',
+    pro_err_short: 'Eso no parece una clave de licencia de Gumroad. Pega la clave completa de tu recibo.',
+    pro_verifying: 'Verificando tu licencia con Gumroad…',
+    pro_err_invalid: 'Esa clave no se reconoce para WaveOrbit Pro. Revisa errores de escritura y pega la clave de tu recibo de Gumroad.',
+    pro_err_network: 'No se pudo conectar con Gumroad para verificar la clave. Comprueba tu conexión e inténtalo de nuevo.',
+    pro_err_refunded: 'Esta licencia fue reembolsada y ya no está activa.',
+    pro_err_chargeback: 'Esta licencia fue contracargada y ya no está activa.',
+    pro_err_disputed: 'Esta licencia tiene una disputa de pago y no está activa.',
+    pro_err_other_product: 'Esta clave pertenece a otro producto.',
+    pro_ok_activated: 'Pro desbloqueado en este navegador. La cola por lotes, Whisper Small y la exportación CSV/JSON/DOCX están listos.',
+    pro_toast_activated: 'Pro desbloqueado en este navegador.',
+    pro_toast_deactivated: 'Pro desactivado en este navegador.',
+    pro_revalidate_invalid: 'Esta licencia de Pro ya no es válida. Revisa tu recibo de Gumroad.',
+    pro_gate_small: 'El modelo Whisper Small forma parte de WaveOrbit Pro.',
+    pro_gate_batch: 'La transcripción por lotes con descarga ZIP forma parte de WaveOrbit Pro.',
+    pro_gate_csv: 'La exportación CSV forma parte de WaveOrbit Pro.',
+    pro_gate_json: 'La exportación JSON forma parte de WaveOrbit Pro.',
+    pro_gate_docx: 'La exportación DOCX forma parte de WaveOrbit Pro.',
+    proof_r5v: 'Sin cuenta · analítica solo con tu consentimiento',
+    proof_r6: 'Clave de licencia Pro', proof_r6v: 'Solo se guarda en este navegador al activar Pro',
+    v_price_ours: 'Gratis · Pro $9 una vez',
+    footer_tagline: '100 % en tu navegador. Sin subidas ni cuentas. Analítica solo con tu consentimiento.',
+    faq_a5: 'Whisper Tiny es rápido y funciona bien con voz clara; Base es notablemente mejor con acentos, ruido y términos técnicos; el modelo Whisper Small, exclusivo de Pro, es el más preciso de los tres. La voz clara en inglés o coreano suele transcribirse casi perfectamente, pero ningún sistema de reconocimiento es infalible — revisa nombres, números y líneas importantes antes de publicar.',
+    faq_a11: 'El Cache Storage de tu navegador guarda los archivos de modelo de Whisper descargados (para que las siguientes ejecuciones abran al instante). En localStorage solo se guarda tu elección de cookies (waveorbit_consent) y, si activas Pro, tu clave de licencia (waveorbit_pro_license). No hay cuenta, y las cookies de Google Analytics solo se usan si las aceptas en el aviso de cookies.',
+    faq_a12: 'WaveOrbit Pro es una licencia de por vida opcional de $9 una sola vez: cola por lotes de hasta 20 archivos de audio o vídeo con descarga ZIP en un clic, el modelo Whisper Small de mayor precisión y exportación estructurada CSV, JSON (con marcas de tiempo) y DOCX. Cómprala en Gumroad y pega tu clave en «¿Ya lo compraste? Activar licencia». La herramienta gratuita sigue siendo gratis e ilimitada.',
   },
 
   de: {
@@ -627,6 +939,76 @@ const I18N = {
     faq_q15: 'Wie unterscheidet sich WaveOrbit von Otter, Notta, TurboScribe und VEED?', faq_a15: 'Diese Dienste laden deine Aufnahme in ihre Cloud und ihre kostenlosen Tarife sind begrenzt: Otter erlaubt 3 Datei-Importe insgesamt und Dateien bis 30 Minuten, Notta begrenzt Gespräche auf 3 Minuten, TurboScribe auf 3 Dateien pro Tag und 30 Minuten pro Datei, und VEED versieht kostenlose Exporte mit Wasserzeichen. WaveOrbit hat kein Datei- oder Minutenlimit, lädt niemals hoch und fügt kein Wasserzeichen hinzu.',
     footer_tagline: '100 % in deinem Browser. Keine Uploads, keine Konten, kein Tracking.', footer_faq: 'FAQ', footer_about: 'Über', footer_privacy: 'Datenschutz', footer_github: 'GitHub',
     fallback_toast: 'WebGPU konnte auf diesem Gerät nicht gestartet werden, daher hat WaveOrbit auf WebAssembly umgeschaltet. Bitte wähle deine Datei erneut.',
+
+    /* ---- Pro · batch · consent overrides (2026-12-22) ---- */
+    nav_guides: 'Anleitungen', footer_guides: 'Anleitungen',
+    guides_kicker: 'Anleitungen', guides_title: 'Leitfäden für Audio- und Video-Transkription', guides_lead: 'Kurze, praktische Leitfäden für typische Transkriptionsaufgaben — alles lokal in deinem Browser.',
+    mode_single: 'Einzelne Datei', mode_batch: 'Stapel', pro_word: 'Pro',
+    model_small: 'Small · höchste Genauigkeit', model_small_sub: 'Akzente & Fachbegriffe · einmalig ~{mb} MB',
+    btn_csv: 'CSV herunterladen', btn_json: 'JSON herunterladen', btn_docx: 'DOCX herunterladen',
+    batch_drop_title: 'Mehrere Audio- oder Videodateien hier ablegen',
+    batch_drop_sub: 'oder Dateien auswählen — jede Datei wird lokal verarbeitet und nie hochgeladen.',
+    batch_choose: 'Dateien auswählen',
+    batch_limit: 'Bis zu 20 Dateien · Audio & Video · je bis 500 MB',
+    batch_queue: 'Warteschlange', batch_empty: 'Noch keine Dateien in der Warteschlange.',
+    batch_run: 'Alle transkribieren', batch_zip: 'ZIP herunterladen', batch_clear: 'Leeren',
+    batch_remove: 'Entfernen', batch_status_queued: 'Wartet', batch_status_decoding: 'Decodiert', batch_status_transcribing: 'Transkribiert', batch_status_done: 'Fertig', batch_status_error: 'Fehlgeschlagen',
+    batch_done_summary: '{done} von {total} Dateien transkribiert', batch_zip_done: '{name} heruntergeladen · {n} Dateien · {size}',
+    batch_toast_added: '{n} Datei(en) zur Warteschlange hinzugefügt', batch_toast_max: 'Nur die ersten {n} Dateien wurden hinzugefügt.',
+    batch_need_files: 'Füge zuerst mindestens eine Datei hinzu.', batch_none_done: 'Noch keine fertigen Transkripte.',
+    batch_err_decode: 'Dieses Audio konnte nicht decodiert werden.', batch_err_transcribe: 'Transkription fehlgeschlagen.',
+    pro_badge: '$9 Einmalzahlung · Lifetime-Lizenz',
+    pro_lead: 'Einmalige $9-Lifetime-Lizenz für umfangreichere Arbeit. Das kostenlose Tool bleibt kostenlos und unbegrenzt.',
+    pro1: 'Stapel-Warteschlange: bis zu 20 Dateien nacheinander transkribieren und als ein ZIP herunterladen',
+    pro2: 'Hochgenaues Whisper-Small-Modell (~253 MB einmalig auf WebAssembly, ~590 MB auf WebGPU)',
+    pro3: 'CSV-, JSON- (mit Zeitstempeln) und DOCX-Export für Tabellen und Word',
+    pro4: 'Ein Lizenzschlüssel für alle Browser und Geräte — kein Konto, kein Abonnement',
+    pro_note: 'Die Bezahlung wird sicher über Gumroad abgewickelt.',
+    pro_fineprint: 'Die Bezahlung wird sicher über Gumroad abgewickelt (Karte, PayPal und lokale Methoden; ggf. zzgl. MwSt.). Lizenzschlüssel werden über die Gumroad-Lizenz-API geprüft — dein Audio wird nirgendwohin gesendet. Die kostenlose Einzeldatei-Transkription bleibt für immer kostenlos.',
+    pro_price_note: 'Einmalzahlung · Lifetime-Lizenz',
+    pro_buy_btn: 'WaveOrbit Pro kaufen — $9',
+    pro_activate_btn: 'Schon gekauft? Lizenz aktivieren',
+    pro_btn_manage: 'Lizenz verwalten',
+    pro_state_free: 'Kostenloser Plan · unbegrenzte Einzeldatei-Transkription',
+    pro_state_active: 'Pro ist in diesem Browser aktiv · Lizenz {key}',
+    pro_modal_title: 'WaveOrbit Pro freischalten',
+    pro_modal_lead: 'Einmalzahlung. Ein Lizenzschlüssel funktioniert in allen Browsern und auf allen Geräten, die du nutzt.',
+    pro_modal_li1: 'Stapel-Warteschlange (bis zu 20 Dateien) + ZIP-Download mit einem Klick',
+    pro_modal_li2: 'Whisper-Small-Modell freigeschaltet',
+    pro_modal_li3: 'Strukturierte Exporte als CSV, JSON und DOCX',
+    pro_modal_buy_note: 'Sichere Bezahlung über Gumroad · Karte, PayPal & lokale Methoden',
+    pro_modal_divider: 'Schon gekauft? Lizenz aktivieren',
+    pro_license_label: 'Lizenzschlüssel',
+    pro_license_ph: 'Gumroad-Lizenzschlüssel einfügen',
+    pro_btn_activate: 'Lizenz aktivieren',
+    pro_btn_deactivate: 'Diesen Browser deaktivieren',
+    pro_active_heading: 'Pro ist in diesem Browser aktiv.',
+    pro_close: 'Schließen',
+    pro_err_empty: 'Füge zuerst deinen Gumroad-Lizenzschlüssel ein.',
+    pro_err_short: 'Das sieht nicht wie ein Gumroad-Lizenzschlüssel aus. Füge den vollständigen Schlüssel aus deiner Quittung ein.',
+    pro_verifying: 'Deine Lizenz wird bei Gumroad geprüft…',
+    pro_err_invalid: 'Dieser Lizenzschlüssel wurde für WaveOrbit Pro nicht erkannt. Prüfe auf Tippfehler und füge den Schlüssel aus deiner Gumroad-Quittung ein.',
+    pro_err_network: 'Gumroad konnte nicht erreicht werden, um den Schlüssel zu prüfen. Prüfe deine Verbindung und versuche es erneut.',
+    pro_err_refunded: 'Diese Lizenz wurde erstattet und ist nicht mehr aktiv.',
+    pro_err_chargeback: 'Für diese Lizenz wurde eine Rückbuchung vorgenommen; sie ist nicht mehr aktiv.',
+    pro_err_disputed: 'Diese Lizenz hat einen Zahlungsstreit und ist nicht aktiv.',
+    pro_err_other_product: 'Dieser Schlüssel gehört zu einem anderen Produkt.',
+    pro_ok_activated: 'Pro in diesem Browser freigeschaltet. Stapel-Warteschlange, Whisper Small und CSV/JSON/DOCX-Export sind bereit.',
+    pro_toast_activated: 'Pro in diesem Browser freigeschaltet.',
+    pro_toast_deactivated: 'Pro in diesem Browser deaktiviert.',
+    pro_revalidate_invalid: 'Diese Pro-Lizenz ist nicht mehr gültig. Bitte prüfe deine Gumroad-Quittung.',
+    pro_gate_small: 'Das Whisper-Small-Modell ist Teil von WaveOrbit Pro.',
+    pro_gate_batch: 'Stapel-Transkription mit ZIP-Download ist Teil von WaveOrbit Pro.',
+    pro_gate_csv: 'CSV-Export ist Teil von WaveOrbit Pro.',
+    pro_gate_json: 'JSON-Export ist Teil von WaveOrbit Pro.',
+    pro_gate_docx: 'DOCX-Export ist Teil von WaveOrbit Pro.',
+    proof_r5v: 'Kein Konto · Analyse nur mit deiner Zustimmung',
+    proof_r6: 'Pro-Lizenzschlüssel', proof_r6v: 'Wird nur in diesem Browser gespeichert, wenn du Pro aktivierst',
+    v_price_ours: 'Kostenlos · Pro $9 einmalig',
+    footer_tagline: '100 % in deinem Browser. Keine Uploads, keine Konten. Analyse nur mit deiner Zustimmung.',
+    faq_a5: 'Whisper Tiny ist schnell und gut bei klarer Sprache; Base ist deutlich besser bei Akzenten, Rauschen und Fachbegriffen; das Whisper-Small-Modell (nur in Pro) ist das genaueste der drei. Klare englische oder koreanische Sprache wird meist fast perfekt transkribiert, aber kein Spracherkennungssystem ist unfehlbar — prüfe Namen, Zahlen und wichtige Zeilen vor der Veröffentlichung.',
+    faq_a11: 'Der Cache Storage deines Browsers speichert die heruntergeladenen Whisper-Modelldateien (damit spätere Läufe sofort öffnen). In localStorage wird nur deine Cookie-Entscheidung (waveorbit_consent) gespeichert und, wenn du Pro aktivierst, dein Lizenzschlüssel (waveorbit_pro_license). Es gibt kein Konto, und Google-Analytics-Cookies werden nur verwendet, wenn du sie im Cookie-Banner akzeptierst.',
+    faq_a12: 'WaveOrbit Pro ist eine optionale einmalige $9-Lifetime-Lizenz: Stapel-Warteschlange für bis zu 20 Audio-/Videodateien mit Ein-Klick-ZIP-Download, das genauere Whisper-Small-Modell und strukturierte Exporte als CSV, JSON (mit Segment-Zeitstempeln) und DOCX. Kaufe sie auf Gumroad und füge deinen Schlüssel unter „Schon gekauft? Lizenz aktivieren“ ein. Das kostenlose Tool bleibt kostenlos und unbegrenzt.',
   },
 };
 
@@ -654,6 +1036,11 @@ const S = {
   busy: false,
 };
 
+/* ---------- Pro license & batch queue state ---------- */
+let pro = { active: false, key: '', email: '', activatedAt: 0, checkedAt: 0 };
+let revalidatedThisLoad = false;
+const batch = { items: [], seq: 1, processing: false, mode: 'single' };
+
 const els = {};
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
@@ -661,12 +1048,16 @@ const IDS = [
   'langSelect', 'navToggle', 'siteNav',
   'panelIdle', 'panelProcessing', 'panelResult', 'panelError',
   'dropzone', 'fileInput', 'chooseFileBtn',
-  'modelTiny', 'modelBase', 'modelTinySub', 'modelBaseSub', 'langSelectVoice', 'taskSelect',
+  'modelTiny', 'modelBase', 'modelSmall', 'modelTinySub', 'modelBaseSub', 'modelSmallSub', 'langSelectVoice', 'taskSelect',
   'engineLine',
+  'modeSingle', 'modeBatch',
+  'batchPanel', 'batchDrop', 'batchChoose', 'batchInput', 'batchList', 'batchEmpty', 'batchRun', 'batchZip', 'batchClear', 'batchStatus', 'batchCount',
   'procFile', 'btnCancel', 'stepDecode', 'stepModel', 'stepDetect', 'stepTranscribe',
   'stepModelLabel',
   'resultMeta', 'resultStats', 'segList', 'resultTitle',
-  'btnDownloadTxt', 'btnDownloadSrt', 'btnDownloadVtt', 'btnCopy', 'btnNew',
+  'btnDownloadTxt', 'btnDownloadSrt', 'btnDownloadVtt', 'btnDownloadCsv', 'btnDownloadJson', 'btnDownloadDocx', 'btnCopy', 'btnNew',
+  'proBuyBtn', 'proActivateBtn', 'proState',
+  'proModal', 'proModalClose', 'proGateNote', 'modalBuyBtn', 'modalActivate', 'licenseKeyInput', 'btnActivate', 'licenseStatus', 'modalActive', 'modalActiveKey', 'btnDeactivate',
   'errorTitle', 'errorMsg', 'btnRetry', 'btnErrorNew',
   'toast',
 ];
@@ -776,6 +1167,7 @@ function applyStaticI18n() {
   if (els.navToggle) els.navToggle.setAttribute('aria-label', t('nav_menu'));
   refreshVoiceLanguageOptions();
   updateEngineLine();
+  if (typeof applyProState === 'function') applyProState();
   if (S.segments.length) renderResult();
 }
 
@@ -867,6 +1259,7 @@ function updateEngineLine() {
 function updateModelSubLabels() {
   if (els.modelTinySub) els.modelTinySub.textContent = t('model_tiny_sub', { mb: MODELS.tiny.mb[S.device] });
   if (els.modelBaseSub) els.modelBaseSub.textContent = t('model_base_sub', { mb: MODELS.base.mb[S.device] });
+  if (els.modelSmallSub) els.modelSmallSub.textContent = t('model_small_sub', { mb: MODELS.small.mb[S.device] });
 }
 
 async function isModelCached(modelKey, device) {
@@ -886,7 +1279,7 @@ async function isModelCached(modelKey, device) {
 async function refreshCachedBadges() {
   for (const key of Object.keys(MODELS)) {
     const cached = await isModelCached(key, S.device);
-    const btn = key === 'tiny' ? els.modelTiny : els.modelBase;
+    const btn = key === 'tiny' ? els.modelTiny : key === 'base' ? els.modelBase : els.modelSmall;
     if (btn) btn.classList.toggle('is-cached', cached);
   }
 }
@@ -1141,6 +1534,7 @@ async function startTranscription(file) {
   S.segments = [];
   S.detectedCode = null;
   S.detectedAuto = S.language === 'auto';
+  track('transcribe_start', { model: S.model, device: S.device, language: S.language, task: S.task, batch: false });
 
   resetSteps();
   if (els.procFile) {
@@ -1294,6 +1688,16 @@ async function startTranscription(file) {
   S.segments = buildSegments(out, S.duration);
   setStep('Transcribe', 'done', `${(S.transcribeMs / 1000).toFixed(1)}s`);
   S.busy = false;
+  track('transcribe_complete', {
+    model: S.model,
+    device: S.device,
+    detected_language: S.detectedCode || '',
+    duration_seconds: Math.round(S.duration),
+    segments: S.segments.length,
+    elapsed_ms: Math.round(S.elapsedMs),
+    batch: false,
+  });
+  refreshCachedBadges();
   showResult();
 }
 
@@ -1386,20 +1790,27 @@ function autoGrow(ta) {
 /*  Exports                                                               */
 /* ====================================================================== */
 
-function plainText() {
-  return S.segments.map((s) => s.text.trim()).filter(Boolean).join('\n');
+function plainTextOf(segs) {
+  return segs.map((s) => s.text.trim()).filter(Boolean).join('\n');
 }
-function srtText() {
-  return `${S.segments.map((s, i) => `${i + 1}\n${clockSub(s.start, ',')} --> ${clockSub(s.end, ',')}\n${s.text.trim()}\n`).join('\n')}`;
+function srtOf(segs) {
+  return `${segs.map((s, i) => `${i + 1}\n${clockSub(s.start, ',')} --> ${clockSub(s.end, ',')}\n${s.text.trim()}\n`).join('\n')}`;
 }
-function vttText() {
-  return `WEBVTT\n\n${S.segments.map((s) => `${clockSub(s.start, '.')} --> ${clockSub(s.end, '.')}\n${s.text.trim()}\n`).join('\n')}`;
+function vttOf(segs) {
+  return `WEBVTT\n\n${segs.map((s) => `${clockSub(s.start, '.')} --> ${clockSub(s.end, '.')}\n${s.text.trim()}\n`).join('\n')}`;
 }
+function wordCountOf(segs) {
+  return segs.reduce((n, seg) => n + (seg.text.trim() ? seg.text.trim().split(/\s+/).length : 0), 0);
+}
+function plainText() { return plainTextOf(S.segments); }
+function srtText() { return srtOf(S.segments); }
+function vttText() { return vttOf(S.segments); }
 
-function baseName() {
-  const n = S.fileName || 'transcript';
-  return n.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '_') || 'transcript';
+function safeBase(name) {
+  const n = name || 'transcript';
+  return n.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'transcript';
 }
+function baseName() { return safeBase(S.fileName); }
 
 function downloadText(ext, content, mime) {
   const name = `${baseName()}.${ext}`;
@@ -1414,6 +1825,221 @@ function downloadText(ext, content, mime) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   showToast(t('downloaded', { name }));
+  track('transcript_export', { format: ext, pro: !!pro.active, batch: false });
+}
+
+function downloadBytes(bytes, name, mime) {
+  const blob = new Blob([bytes], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  showToast(t('downloaded', { name }));
+}
+
+/* ---------- Structured exports (Pro): CSV, JSON, DOCX ---------- */
+function csvEscape(v) {
+  const str = String(v ?? '');
+  return /[",\r\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+}
+function csvFor(segs) {
+  const rows = ['index,start,end,start_seconds,end_seconds,words,text'];
+  segs.forEach((seg, i) => {
+    const words = seg.text.trim() ? seg.text.trim().split(/\s+/).length : 0;
+    rows.push([i + 1, clockSub(seg.start, '.'), clockSub(seg.end, '.'), seg.start.toFixed(3), seg.end.toFixed(3), words, csvEscape(seg.text.trim())].join(','));
+  });
+  return '\uFEFF' + rows.join('\r\n') + '\r\n';
+}
+function jsonFor(segs, meta) {
+  const obj = {
+    tool: 'WaveOrbit',
+    file: meta.fileName || '',
+    exportedAt: new Date().toISOString(),
+    model: (MODELS[meta.model] && MODELS[meta.model].label) || meta.model,
+    device: meta.device === 'webgpu' ? 'WebGPU' : 'WebAssembly',
+    language: meta.language || '',
+    task: meta.task || 'transcribe',
+    durationSeconds: Math.round((meta.duration || 0) * 1000) / 1000,
+    segments: segs.map((s, i) => ({ index: i + 1, start: Math.round(s.start * 1000) / 1000, end: Math.round(s.end * 1000) / 1000, text: s.text.trim() })),
+    text: plainTextOf(segs),
+  };
+  return JSON.stringify(obj, null, 2);
+}
+
+function xmlEscape(str) {
+  return String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+}
+function docxParagraph(text, opts = {}) {
+  let rPr = '';
+  if (opts.bold || opts.size) {
+    rPr = `<w:rPr>${opts.bold ? '<w:b/>' : ''}${opts.size ? `<w:sz w:val="${opts.size}"/><w:szCs w:val="${opts.size}"/>` : ''}</w:rPr>`;
+  }
+  return `<w:p><w:r>${rPr}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
+}
+async function buildDocx(segs, meta) {
+  const para = [];
+  para.push(docxParagraph(`Transcript — ${meta.fileName || 'audio'}`, { bold: true, size: 32 }));
+  para.push(docxParagraph(`Model: ${(MODELS[meta.model] && MODELS[meta.model].label) || meta.model} · Language: ${meta.language || 'auto'} · Duration: ${fmtDuration(meta.duration || 0)} · Exported: ${new Date().toISOString().slice(0, 10)}`, { size: 18 }));
+  para.push(docxParagraph(''));
+  for (const seg of segs) {
+    para.push(docxParagraph(`[${clockSub(seg.start, '.')} → ${clockSub(seg.end, '.')}]`, { size: 18 }));
+    para.push(docxParagraph(seg.text.trim()));
+    para.push(docxParagraph(''));
+  }
+  const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${para.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`;
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const enc = new TextEncoder();
+  return buildZip([
+    { name: '[Content_Types].xml', data: enc.encode(contentTypes) },
+    { name: '_rels/.rels', data: enc.encode(rels) },
+    { name: 'word/document.xml', data: enc.encode(documentXml) },
+  ]);
+}
+
+/* ---------- Minimal dependency-free ZIP writer (Store / Deflate) ---------- */
+let CRC_TABLE = null;
+function crcTable() {
+  if (CRC_TABLE) return CRC_TABLE;
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    table[n] = c >>> 0;
+  }
+  CRC_TABLE = table;
+  return table;
+}
+function crc32(bytes) {
+  const table = crcTable();
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ table[(crc ^ bytes[i]) & 0xFF];
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function dosDateTime(d) {
+  const time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((Math.floor(d.getSeconds() / 2)) & 31);
+  const date = (((d.getFullYear() - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+  return { time, date };
+}
+async function deflateRaw(bytes) {
+  if (typeof CompressionStream === 'undefined' || typeof Response === 'undefined') return null;
+  try {
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  } catch (_) { return null; }
+}
+async function buildZip(entries) {
+  const encoder = new TextEncoder();
+  const stamp = dosDateTime(new Date());
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  for (let i = 0; i < entries.length; i++) {
+    const nameBytes = encoder.encode(entries[i].name);
+    const raw = entries[i].data;
+    const crc = crc32(raw);
+    let method = 0;
+    let payload = raw;
+    if (raw.length > 512) {
+      const deflated = await deflateRaw(raw);
+      if (deflated && deflated.length < raw.length) { method = 8; payload = deflated; }
+    }
+    const local = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, method, true);
+    lv.setUint16(10, stamp.time, true);
+    lv.setUint16(12, stamp.date, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, payload.length, true);
+    lv.setUint32(22, raw.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    local.set(nameBytes, 30);
+    parts.push(local, payload);
+
+    const cd = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, method, true);
+    cv.setUint16(12, stamp.time, true);
+    cv.setUint16(14, stamp.date, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, payload.length, true);
+    cv.setUint32(24, raw.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    cd.set(nameBytes, 46);
+    central.push(cd);
+    offset += local.length + payload.length;
+  }
+  let centralSize = 0;
+  for (let j = 0; j < central.length; j++) centralSize += central[j].length;
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+  const total = offset + centralSize + eocd.length;
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (let k = 0; k < parts.length; k++) { out.set(parts[k], pos); pos += parts[k].length; }
+  for (let q = 0; q < central.length; q++) { out.set(central[q], pos); pos += central[q].length; }
+  out.set(eocd, pos);
+  return out;
+}
+
+/* ---------- Pro-gated export handlers ---------- */
+function gatePro(feature, message) {
+  if (pro.active) return true;
+  track('pro_gate_click', { feature });
+  openProModal(feature, message);
+  return false;
+}
+function currentMeta() {
+  return {
+    fileName: S.fileName,
+    model: S.model,
+    device: S.device,
+    language: S.detectedCode || (S.language === 'auto' ? '' : S.language),
+    task: S.task,
+    duration: S.duration,
+  };
+}
+function exportCsv() {
+  if (!gatePro('csv', t('pro_gate_csv'))) return;
+  downloadText('csv', csvFor(S.segments), 'text/csv;charset=utf-8', 'csv');
+}
+function exportJson() {
+  if (!gatePro('json', t('pro_gate_json'))) return;
+  downloadText('json', jsonFor(S.segments, currentMeta()), 'application/json;charset=utf-8', 'json');
+}
+async function exportDocx() {
+  if (!gatePro('docx', t('pro_gate_docx'))) return;
+  const bytes = await buildDocx(S.segments, currentMeta());
+  const name = `${baseName()}.docx`;
+  downloadBytes(bytes, name, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  track('transcript_export', { format: 'docx', pro: true, batch: false });
 }
 
 async function copyTranscript() {
@@ -1442,15 +2068,481 @@ async function copyTranscript() {
 /*  Events & init                                                         */
 /* ====================================================================== */
 
-function setModel(modelKey) {
-  if (!MODELS[modelKey]) return;
-  S.model = modelKey;
-  for (const [key, btn] of [['tiny', els.modelTiny], ['base', els.modelBase]]) {
+/* ====================================================================== */
+/*  Pro license (Gumroad) + feature gates                                 */
+/* ====================================================================== */
+
+function maskKey(key) {
+  const k = String(key || '');
+  if (k.length <= 8) return '••••';
+  return `${k.slice(0, 4)}…${k.slice(-4)}`;
+}
+
+function readStoredLicense() {
+  try {
+    const raw = localStorage.getItem(PRO_STORAGE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (d && typeof d.key === 'string' && d.key && d.productId === GUMROAD_PRODUCT_ID) return d;
+  } catch (_) { /* corrupt or blocked storage */ }
+  return null;
+}
+
+function persistLicense() {
+  try {
+    localStorage.setItem(PRO_STORAGE_KEY, JSON.stringify({
+      key: pro.key, productId: GUMROAD_PRODUCT_ID, email: pro.email || '',
+      activatedAt: pro.activatedAt, checkedAt: pro.checkedAt,
+    }));
+  } catch (_) { /* private mode — Pro stays active for this tab only */ }
+}
+
+async function verifyLicenseWithGumroad(key) {
+  const body = new URLSearchParams();
+  body.set('product_id', GUMROAD_PRODUCT_ID);
+  body.set('license_key', key);
+  body.set('increment_uses_count', 'false');
+  const res = await fetch(GUMROAD_VERIFY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+  });
+  let data = null;
+  try { data = await res.json(); } catch (_) { data = null; }
+  return { status: res.status, data };
+}
+
+function licensePurchaseProblem(p) {
+  if (!p) return null;
+  if (p.refunded) return t('pro_err_refunded');
+  if (p.chargebacked) return t('pro_err_chargeback');
+  if (p.disputed) return t('pro_err_disputed');
+  if (p.product_id && p.product_id !== GUMROAD_PRODUCT_ID) return t('pro_err_other_product');
+  return null;
+}
+
+function setLicenseStatus(message, kind) {
+  if (!els.licenseStatus) return;
+  els.licenseStatus.textContent = message || '';
+  els.licenseStatus.className = 'license-status' + (kind ? ' is-' + kind : '');
+}
+
+function updateModelButtons() {
+  for (const [key, btn] of [['tiny', els.modelTiny], ['base', els.modelBase], ['small', els.modelSmall]]) {
     if (!btn) continue;
-    const active = key === modelKey;
+    const active = key === S.model;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
   }
+  if (els.modelSmall) els.modelSmall.classList.toggle('is-locked', !pro.active);
+}
+
+function applyProState() {
+  const on = !!pro.active;
+  document.body.classList.toggle('pro-active', on);
+  if (!on && S.model === 'small') S.model = 'tiny';
+  updateModelButtons();
+  if (els.proState) {
+    els.proState.textContent = on ? t('pro_state_active', { key: maskKey(pro.key) }) : t('pro_state_free');
+    els.proState.classList.toggle('is-active', on);
+  }
+  if (els.proActivateBtn) els.proActivateBtn.textContent = on ? t('pro_btn_manage') : t('pro_activate_btn');
+  if (els.modalActivate) els.modalActivate.hidden = on;
+  if (els.modalActive) els.modalActive.hidden = !on;
+  if (els.modalActiveKey) {
+    els.modalActiveKey.textContent = on
+      ? `${t('pro_license_label')}: ${maskKey(pro.key)}${pro.email ? ' · ' + pro.email : ''}${pro.activatedAt ? ' · ' + new Date(pro.activatedAt).toLocaleDateString() : ''}`
+      : '';
+  }
+  if (!on && batch.mode === 'batch') switchModeInternal('single');
+  renderBatchUI();
+}
+
+async function activateLicense(rawKey) {
+  const key = String(rawKey || '').trim();
+  if (!key) { setLicenseStatus(t('pro_err_empty'), 'error'); return; }
+  if (key.length < 8) { setLicenseStatus(t('pro_err_short'), 'error'); return; }
+  setLicenseStatus(t('pro_verifying'), 'pending');
+  if (els.btnActivate) els.btnActivate.disabled = true;
+  try {
+    const { data } = await verifyLicenseWithGumroad(key);
+    if (data && data.success === true) {
+      const p = data.purchase || {};
+      const problem = licensePurchaseProblem(p);
+      if (problem) {
+        setLicenseStatus(problem, 'error');
+        track('pro_activate', { result: 'inactive' });
+        return;
+      }
+      const now = Date.now();
+      pro = { active: true, key, email: p.email || '', activatedAt: now, checkedAt: now };
+      persistLicense();
+      applyProState();
+      setLicenseStatus(t('pro_ok_activated'), 'success');
+      showToast(t('pro_toast_activated'));
+      track('pro_activate', { result: 'success' });
+      if (els.licenseKeyInput) els.licenseKeyInput.value = '';
+    } else {
+      setLicenseStatus(t('pro_err_invalid'), 'error');
+      track('pro_activate', { result: 'invalid' });
+    }
+  } catch (_) {
+    setLicenseStatus(t('pro_err_network'), 'error');
+    track('pro_activate', { result: 'error' });
+  } finally {
+    if (els.btnActivate) els.btnActivate.disabled = false;
+  }
+}
+
+function deactivatePro(silent) {
+  pro = { active: false, key: '', email: '', activatedAt: 0, checkedAt: 0 };
+  try { localStorage.removeItem(PRO_STORAGE_KEY); } catch (_) { /* ignore */ }
+  applyProState();
+  setLicenseStatus('', '');
+  if (!silent) {
+    showToast(t('pro_toast_deactivated'));
+    track('pro_deactivate', {});
+  }
+}
+
+async function revalidateLicense() {
+  if (!pro.active || revalidatedThisLoad) return;
+  revalidatedThisLoad = true;
+  try {
+    const { data } = await verifyLicenseWithGumroad(pro.key);
+    if (data && data.success === true) {
+      const problem = licensePurchaseProblem(data.purchase || {});
+      if (problem) { deactivatePro(true); showToast(problem); return; }
+      pro.checkedAt = Date.now();
+      persistLicense();
+    } else if (data && data.success === false) {
+      deactivatePro(true);
+      showToast(t('pro_revalidate_invalid'));
+    }
+  } catch (_) { /* offline — keep the locally verified license */ }
+}
+
+function initPro() {
+  const stored = readStoredLicense();
+  if (stored) {
+    pro = { active: true, key: stored.key, email: stored.email || '', activatedAt: stored.activatedAt || 0, checkedAt: stored.checkedAt || 0 };
+  }
+  applyProState();
+  if (pro.active && Date.now() - (pro.checkedAt || 0) > PRO_RECHECK_MS) revalidateLicense();
+}
+
+function openProModal(source, gateMsg) {
+  if (!els.proModal) return;
+  track('pro_cta_click', { placement: source || 'modal' });
+  els.proModal.hidden = false;
+  if (els.proGateNote) {
+    if (gateMsg) { els.proGateNote.textContent = gateMsg; els.proGateNote.hidden = false; }
+    else { els.proGateNote.textContent = ''; els.proGateNote.hidden = true; }
+  }
+  setLicenseStatus('', '');
+  applyProState();
+  if (!pro.active && els.licenseKeyInput) setTimeout(() => { try { els.licenseKeyInput.focus(); } catch (_) { /* noop */ } }, 60);
+}
+
+function closeProModal() {
+  if (els.proModal) els.proModal.hidden = true;
+}
+
+/* ====================================================================== */
+/*  Batch transcription queue (Pro)                                       */
+/* ====================================================================== */
+
+function switchModeInternal(mode) {
+  batch.mode = mode === 'batch' ? 'batch' : 'single';
+  const isBatch = batch.mode === 'batch';
+  if (els.modeSingle) {
+    els.modeSingle.classList.toggle('is-active', !isBatch);
+    els.modeSingle.setAttribute('aria-selected', !isBatch ? 'true' : 'false');
+  }
+  if (els.modeBatch) {
+    els.modeBatch.classList.toggle('is-active', isBatch);
+    els.modeBatch.setAttribute('aria-selected', isBatch ? 'true' : 'false');
+  }
+  if (els.dropzone) els.dropzone.hidden = isBatch;
+  if (els.batchPanel) els.batchPanel.hidden = !isBatch;
+  renderBatchUI();
+}
+
+function switchMode(mode) {
+  if (mode === 'batch') {
+    if (!pro.active) {
+      track('pro_gate_click', { feature: 'batch' });
+      openProModal('batch', t('pro_gate_batch'));
+      return;
+    }
+    switchModeInternal('batch');
+    track('batch_open', { files: batch.items.length });
+  } else {
+    switchModeInternal('single');
+  }
+}
+
+function renderBatchUI() {
+  if (!els.batchList) return;
+  const list = els.batchList;
+  list.innerHTML = '';
+  if (!batch.items.length) {
+    const empty = document.createElement('p');
+    empty.className = 'batch-empty';
+    empty.id = 'batchEmpty';
+    empty.textContent = t('batch_empty');
+    list.appendChild(empty);
+  }
+  batch.items.forEach((item) => {
+    const row = document.createElement('div');
+    row.className = 'batch-item' + (item.status === 'done' ? ' is-done' : item.status === 'error' ? ' is-error' : '');
+    row.dataset.batchId = String(item.id);
+    const name = document.createElement('span');
+    name.className = 'batch-item-name';
+    name.textContent = item.name;
+    const size = document.createElement('span');
+    size.className = 'batch-item-size';
+    size.textContent = formatBytes(item.size);
+    const status = document.createElement('span');
+    status.className = 'batch-item-status is-' + item.status;
+    status.textContent = item.status === 'done' ? t('batch_status_done')
+      : item.status === 'error' ? t('batch_status_error')
+      : item.status === 'decoding' ? t('batch_status_decoding')
+      : item.status === 'transcribing' ? t('batch_status_transcribing')
+      : t('batch_status_queued');
+    if (item.status === 'error' && item.error) status.title = item.error;
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'btn-ghost batch-item-remove';
+    rm.textContent = '✕';
+    rm.setAttribute('aria-label', t('batch_remove'));
+    rm.disabled = batch.processing;
+    rm.addEventListener('click', () => {
+      if (batch.processing) return;
+      const idx = batch.items.findIndex((it) => it.id === item.id);
+      if (idx >= 0) batch.items.splice(idx, 1);
+      renderBatchUI();
+    });
+    row.appendChild(name);
+    row.appendChild(size);
+    row.appendChild(status);
+    row.appendChild(rm);
+    list.appendChild(row);
+  });
+  if (els.batchCount) els.batchCount.textContent = `${batch.items.length} / ${BATCH_MAX_FILES}`;
+  const doneCount = batch.items.filter((it) => it.status === 'done').length;
+  if (els.batchRun) els.batchRun.disabled = batch.processing || batch.items.length === 0;
+  if (els.batchZip) els.batchZip.disabled = batch.processing || doneCount === 0;
+  if (els.batchClear) els.batchClear.disabled = batch.processing || batch.items.length === 0;
+  if (els.batchChoose) els.batchChoose.disabled = batch.processing;
+}
+
+function addBatchFiles(fileList) {
+  if (!pro.active) {
+    track('pro_gate_click', { feature: 'batch' });
+    openProModal('batch', t('pro_gate_batch'));
+    return;
+  }
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const accepted = [];
+  for (const f of files) {
+    if (batch.items.length + accepted.length >= BATCH_MAX_FILES) { showToast(t('batch_toast_max', { n: BATCH_MAX_FILES })); break; }
+    if (!f || validateFile(f)) continue;
+    accepted.push({ id: batch.seq++, file: f, name: f.name || 'audio', size: f.size, status: 'queued', error: '', result: null });
+  }
+  if (accepted.length) {
+    batch.items.push(...accepted);
+    track('batch_add_files', { count: accepted.length, total: batch.items.length });
+    showToast(t('batch_toast_added', { n: accepted.length }));
+  }
+  renderBatchUI();
+}
+
+function clearBatch() {
+  if (batch.processing) return;
+  batch.items = [];
+  if (els.batchStatus) els.batchStatus.textContent = '';
+  renderBatchUI();
+}
+
+async function transcribeAudioForBatch(audio) {
+  const modelKey = S.model;
+  const runOn = async (dev) => {
+    const pipe = await loadPipeline(modelKey, dev);
+    let langCode = S.language;
+    if (S.language === 'auto') {
+      try { langCode = await detectLanguage(pipe, audio); } catch (_) { langCode = 'en'; }
+    }
+    const opts = {
+      task: S.task === 'translate' && langCode !== 'en' ? 'translate' : 'transcribe',
+      return_timestamps: true,
+      chunk_length_s: 30,
+      stride_length_s: 5,
+    };
+    if (langCode) opts.language = langCode;
+    const out = await pipe(audio, opts);
+    return { out, langCode, device: dev };
+  };
+  try {
+    return await runOn(S.device);
+  } catch (err) {
+    if (S.device !== 'webgpu') throw err;
+    console.warn('batch: WebGPU failed, retrying on WebAssembly', err);
+    S.device = 'wasm';
+    updateEngineLine();
+    await refreshCachedBadges();
+    return await runOn('wasm');
+  }
+}
+
+async function runBatch() {
+  if (batch.processing) return;
+  if (!pro.active) {
+    track('pro_gate_click', { feature: 'batch' });
+    openProModal('batch', t('pro_gate_batch'));
+    return;
+  }
+  if (!batch.items.length) { showToast(t('batch_need_files')); return; }
+  batch.processing = true;
+  if (els.batchStatus) els.batchStatus.textContent = '';
+  track('batch_start', { files: batch.items.length, model: S.model, device: S.device, language: S.language, task: S.task });
+  renderBatchUI();
+  const t0 = performance.now();
+  let completed = 0;
+  const pending = batch.items.filter((it) => it.status !== 'done');
+  for (const item of pending) {
+    item.status = 'decoding';
+    item.error = '';
+    renderBatchUI();
+    try {
+      const audio = await decodeAudioFile(item.file);
+      const duration = audio.length / SAMPLE_RATE;
+      item.status = 'transcribing';
+      renderBatchUI();
+      const { out, langCode, device } = await transcribeAudioForBatch(audio);
+      const segments = buildSegments(out, duration);
+      item.result = { segments, duration, langCode, model: S.model, device };
+      item.status = 'done';
+      completed++;
+      track('transcribe_complete', {
+        model: S.model,
+        device: S.device,
+        detected_language: langCode || '',
+        duration_seconds: Math.round(duration),
+        segments: segments.length,
+        elapsed_ms: Math.round(performance.now() - t0),
+        batch: true,
+      });
+    } catch (err) {
+      console.warn('batch item failed', item.name, err);
+      item.status = 'error';
+      item.error = String(err && err.message ? err.message : err);
+    }
+    renderBatchUI();
+  }
+  batch.processing = false;
+  renderBatchUI();
+  refreshCachedBadges();
+  if (els.batchStatus) els.batchStatus.textContent = t('batch_done_summary', { done: completed, total: batch.items.length });
+  track('batch_complete', { done: completed, total: batch.items.length, elapsed_ms: Math.round(performance.now() - t0) });
+}
+
+async function buildBatchZipEntries() {
+  const enc = new TextEncoder();
+  const entries = [];
+  const used = new Set();
+  let fileCount = 0;
+  const manifest = {
+    tool: 'WaveOrbit',
+    exportedAt: new Date().toISOString(),
+    model: (MODELS[S.model] && MODELS[S.model].label) || S.model,
+    files: [],
+  };
+  for (const item of batch.items) {
+    if (item.status !== 'done' || !item.result) continue;
+    let base = safeBase(item.name);
+    let cand = base;
+    let n = 2;
+    while (used.has(cand.toLowerCase())) cand = `${base}-${n++}`;
+    used.add(cand.toLowerCase());
+    fileCount++;
+    const segs = item.result.segments;
+    const meta = {
+      fileName: item.name,
+      model: item.result.model,
+      device: item.result.device,
+      language: item.result.langCode || '',
+      task: S.task,
+      duration: item.result.duration,
+    };
+    const texts = [
+      ['txt', plainTextOf(segs)],
+      ['srt', srtOf(segs)],
+      ['vtt', vttOf(segs)],
+      ['csv', csvFor(segs)],
+      ['json', jsonFor(segs, meta)],
+    ];
+    const outputs = [];
+    for (const [ext, content] of texts) {
+      entries.push({ name: `${cand}.${ext}`, data: enc.encode(content) });
+      outputs.push(`${cand}.${ext}`);
+    }
+    const docx = await buildDocx(segs, meta);
+    entries.push({ name: `${cand}.docx`, data: docx });
+    outputs.push(`${cand}.docx`);
+    manifest.files.push({
+      source: item.name,
+      base: cand,
+      durationSeconds: Math.round(item.result.duration * 1000) / 1000,
+      language: item.result.langCode || '',
+      segments: segs.length,
+      words: wordCountOf(segs),
+      outputs,
+    });
+  }
+  entries.push({ name: 'manifest.json', data: enc.encode(JSON.stringify(manifest, null, 2)) });
+  return { entries, fileCount };
+}
+
+async function downloadBatchZip() {
+  if (!pro.active) {
+    track('pro_gate_click', { feature: 'batch' });
+    openProModal('batch', t('pro_gate_batch'));
+    return;
+  }
+  const { entries, fileCount } = await buildBatchZipEntries();
+  if (!fileCount) { showToast(t('batch_none_done')); return; }
+  const bytes = await buildZip(entries);
+  const name = 'waveorbit-batch.zip';
+  const blob = new Blob([bytes], { type: 'application/zip' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  showToast(t('batch_zip_done', { name, n: fileCount, size: formatBytes(bytes.length) }));
+  track('transcript_export', { format: 'zip', pro: true, batch: true, files: fileCount });
+  track('zip_download', { files: fileCount, bytes: bytes.length });
+}
+
+/* ====================================================================== */
+/*  Events & init                                                         */
+/* ====================================================================== */
+
+function setModel(modelKey) {
+  if (!MODELS[modelKey]) return;
+  if (modelKey === 'small' && !pro.active) {
+    track('pro_gate_click', { feature: 'small_model' });
+    openProModal('small_model', t('pro_gate_small'));
+    return;
+  }
+  S.model = modelKey;
+  updateModelButtons();
   refreshCachedBadges();
 }
 
@@ -1516,7 +2608,50 @@ function bindEvents() {
   if (els.btnDownloadTxt) els.btnDownloadTxt.addEventListener('click', () => downloadText('txt', plainText(), 'text/plain;charset=utf-8'));
   if (els.btnDownloadSrt) els.btnDownloadSrt.addEventListener('click', () => downloadText('srt', srtText(), 'application/x-subrip;charset=utf-8'));
   if (els.btnDownloadVtt) els.btnDownloadVtt.addEventListener('click', () => downloadText('vtt', vttText(), 'text/vtt;charset=utf-8'));
+  if (els.btnDownloadCsv) els.btnDownloadCsv.addEventListener('click', exportCsv);
+  if (els.btnDownloadJson) els.btnDownloadJson.addEventListener('click', exportJson);
+  if (els.btnDownloadDocx) els.btnDownloadDocx.addEventListener('click', exportDocx);
   if (els.btnCopy) els.btnCopy.addEventListener('click', copyTranscript);
+
+  if (els.modelSmall) els.modelSmall.addEventListener('click', () => setModel('small'));
+  if (els.modeSingle) els.modeSingle.addEventListener('click', () => switchMode('single'));
+  if (els.modeBatch) els.modeBatch.addEventListener('click', () => switchMode('batch'));
+
+  document.querySelectorAll('[data-open-pro]').forEach((b) => b.addEventListener('click', () => openProModal('activate_button')));
+  document.querySelectorAll('[data-pro-buy]').forEach((a) => a.addEventListener('click', () => track('pro_cta_click', { placement: a.dataset.proBuy || 'unknown' })));
+  if (els.proModal) els.proModal.addEventListener('click', (e) => { if (e.target === els.proModal) closeProModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && els.proModal && !els.proModal.hidden) closeProModal(); });
+  if (els.proModalClose) els.proModalClose.addEventListener('click', closeProModal);
+  if (els.btnActivate) els.btnActivate.addEventListener('click', () => activateLicense(els.licenseKeyInput ? els.licenseKeyInput.value : ''));
+  if (els.licenseKeyInput) els.licenseKeyInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') activateLicense(els.licenseKeyInput.value); });
+  if (els.btnDeactivate) els.btnDeactivate.addEventListener('click', () => deactivatePro(false));
+
+  if (els.batchChoose) els.batchChoose.addEventListener('click', (e) => { e.stopPropagation(); els.batchInput.click(); });
+  if (els.batchInput) els.batchInput.addEventListener('change', () => { addBatchFiles(els.batchInput.files); els.batchInput.value = ''; });
+  if (els.batchDrop) {
+    els.batchDrop.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, select, input, label')) return;
+      els.batchInput.click();
+    });
+    els.batchDrop.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); els.batchInput.click(); }
+    });
+    ['dragenter', 'dragover'].forEach((evt) => {
+      els.batchDrop.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); els.batchDrop.classList.add('dragover'); });
+    });
+    ['dragleave', 'dragend'].forEach((evt) => {
+      els.batchDrop.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); els.batchDrop.classList.remove('dragover'); });
+    });
+    els.batchDrop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      els.batchDrop.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) addBatchFiles(e.dataTransfer.files);
+    });
+  }
+  if (els.batchRun) els.batchRun.addEventListener('click', runBatch);
+  if (els.batchZip) els.batchZip.addEventListener('click', downloadBatchZip);
+  if (els.batchClear) els.batchClear.addEventListener('click', clearBatch);
 }
 
 async function init() {
@@ -1524,10 +2659,12 @@ async function init() {
   S.lang = detectLang();
   bindEvents();
   applyStaticI18n();
+  initPro();
   setModel('tiny');
   S.device = await detectDevice();
   updateEngineLine();
   await refreshCachedBadges();
+  renderBatchUI();
   try {
     const params = new URLSearchParams(location.search);
     if (params.get('fallback') === '1') {

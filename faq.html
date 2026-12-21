@@ -3,23 +3,43 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('waveorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-TGQ2DCW80C');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TGQ2DCW80C"></script>
 <title>FAQ — WaveOrbit Local Audio &amp; Video Transcription</title>
-<meta name="description" content="Answers about WaveOrbit: is it free, are files uploaded, supported formats and languages, accuracy, SRT/VTT subtitles, offline use, privacy and the planned Pro upgrade." />
-<link rel="canonical" href="https://runlocaltools.com/WaveOrbit/faq.html" />
+<meta name="description" content="Answers about WaveOrbit: is it free, are files uploaded, supported formats and languages, accuracy, SRT/VTT subtitles, offline use, privacy and the optional Pro upgrade." />
+<link rel="canonical" href="https://waveorbit.runlocaltools.com/faq.html" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="theme-color" content="#070b16" />
 <meta property="og:site_name" content="WaveOrbit" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="WaveOrbit FAQ — Local, Private Transcription in Your Browser" />
-<meta property="og:description" content="Answers about WaveOrbit: is it free, are files uploaded, supported formats and languages, accuracy, SRT/VTT subtitles, offline use, privacy and the planned Pro upgrade." />
-<meta property="og:url" content="https://runlocaltools.com/WaveOrbit/faq.html" />
-<meta property="og:image" content="https://runlocaltools.com/WaveOrbit/assets/og-image.png" />
+<meta property="og:description" content="Answers about WaveOrbit: is it free, are files uploaded, supported formats and languages, accuracy, SRT/VTT subtitles, offline use, privacy and the optional Pro upgrade." />
+<meta property="og:url" content="https://waveorbit.runlocaltools.com/faq.html" />
+<meta property="og:image" content="https://waveorbit.runlocaltools.com/assets/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="WaveOrbit FAQ — Local, Private Transcription in Your Browser" />
-<meta name="twitter:description" content="Answers about WaveOrbit: is it free, are files uploaded, supported formats and languages, accuracy, SRT/VTT subtitles, offline use, privacy and the planned Pro upgrade." />
-<meta name="twitter:image" content="https://runlocaltools.com/WaveOrbit/assets/og-image.png" />
+<meta name="twitter:description" content="Answers about WaveOrbit: is it free, are files uploaded, supported formats and languages, accuracy, SRT/VTT subtitles, offline use, privacy and the optional Pro upgrade." />
+<meta name="twitter:image" content="https://waveorbit.runlocaltools.com/assets/og-image.png" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/style.css" />
 <script type="application/ld+json">
@@ -64,7 +84,7 @@
       "name": "How accurate is the transcription?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Whisper Tiny is quick and works well on clear speech; Base is noticeably better with accents, noise and technical words. Clean English or Korean speech is usually transcribed almost perfectly, but no speech recogniser is infallible — review names, numbers and important lines before publishing. A more accurate Small model is planned for Pro."
+        "text": "Whisper Tiny is quick and works well on clear speech; Base is noticeably better with accents, noise and technical words; the Pro-only Whisper Small model is the most accurate of the three. Clean English or Korean speech is usually transcribed almost perfectly, but no speech recogniser is infallible — review names, numbers and important lines before publishing."
       }
     },
     {
@@ -80,7 +100,7 @@
       "name": "Why is the first run slower?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The first time you use a model, your browser downloads the Whisper weights from huggingface.co (about 45 MB for Tiny or 81 MB for Base on WebAssembly; about 124 MB or 210 MB with the fp32 + q4 weights used on WebGPU) and caches them. Later runs load from the cache, so no download is needed."
+        "text": "The first time you use a model, your browser downloads the Whisper weights from huggingface.co (about 45 MB for Tiny, 81 MB for Base or 253 MB for Small on WebAssembly; about 124 MB, 210 MB or 590 MB with the fp32 + q4 weights used on WebGPU) and caches them. Later runs load from the cache, so no download is needed."
       }
     },
     {
@@ -104,7 +124,7 @@
       "name": "Can it label different speakers?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Not yet. Speaker diarization is outside this first version — the model does not know who said what. Manual speaker tagging is on the roadmap and may arrive with Pro."
+        "text": "Not yet. Speaker diarization is outside this version — the model does not know who said what. Manual speaker tagging is on the roadmap."
       }
     },
     {
@@ -112,7 +132,7 @@
       "name": "What is stored on my device?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Only the cached model files in your browser’s Cache Storage, so the model opens instantly next time. There are no cookies, no analytics, no localStorage entries and no account."
+        "text": "Your browser’s Cache Storage holds the downloaded Whisper model files (so later runs open instantly). localStorage stores only your cookie-consent choice (waveorbit_consent) and, if you activate Pro, your license key (waveorbit_pro_license). There is no account, and Google Analytics cookies are used only if you accept them in the cookie banner."
       }
     },
     {
@@ -120,7 +140,7 @@
       "name": "What is WaveOrbit Pro?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Pro is a planned one-time $9 lifetime licence for heavier workflows: a batch queue with ZIP download, the higher-accuracy Small model, word-level timestamps and DOCX/CSV export. It is not on sale yet; the free tool remains free and unlimited."
+        "text": "WaveOrbit Pro is an optional one-time $9 lifetime licence: a batch queue for up to 20 audio/video files with one-click ZIP download, the higher-accuracy Whisper Small model, and structured CSV, JSON (with segment timestamps) and DOCX export. Buy it on Gumroad and paste your license key in ‘Already bought? Activate license’. The free tool remains free and unlimited."
       }
     },
     {
@@ -163,7 +183,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <nav class="site-nav" id="siteNav" aria-label="Main">
-      <a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="index.html#tool" class="nav-cta">Transcribe a file</a>
+      <a href="index.html#guides" class="nav-cta">Guides</a><a href="index.html#pro" class="nav-cta">Pro</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="index.html#tool" class="nav-cta">Transcribe a file</a>
     </nav>
   </div>
 </header>
@@ -176,14 +196,14 @@
     <div class="faq-item"><h2>Are my recordings uploaded to a server?</h2><p>No. Your file is decoded and transcribed entirely inside your browser tab using open-source libraries served by this site (transformers.js and ONNX Runtime Web). There is no upload endpoint — open the Network tab while you work and you will see nothing but static files and, once, the Whisper model from huggingface.co.</p></div>
     <div class="faq-item"><h2>Which file formats does it support?</h2><p>MP3, WAV, M4A, OGG/Opus, FLAC, WebM, MP4 and MOV (and MKV where your browser can decode it), up to 500 MB. For videos, the audio track is extracted automatically and decoded to 16 kHz mono for Whisper.</p></div>
     <div class="faq-item"><h2>Which languages are supported?</h2><p>Whisper understands 99 languages, including Korean, Japanese, Chinese, English, Spanish, German, French, Portuguese and Hindi. Leave the language on Auto-detect, or pick the spoken language yourself for the best accuracy. You can also choose Translate to English to get an English transcript from any language.</p></div>
-    <div class="faq-item"><h2>How accurate is the transcription?</h2><p>Whisper Tiny is quick and works well on clear speech; Base is noticeably better with accents, noise and technical words. Clean English or Korean speech is usually transcribed almost perfectly, but no speech recogniser is infallible — review names, numbers and important lines before publishing. A more accurate Small model is planned for Pro.</p></div>
+    <div class="faq-item"><h2>How accurate is the transcription?</h2><p>Whisper Tiny is quick and works well on clear speech; Base is noticeably better with accents, noise and technical words; the Pro-only Whisper Small model is the most accurate of the three. Clean English or Korean speech is usually transcribed almost perfectly, but no speech recogniser is infallible — review names, numbers and important lines before publishing.</p></div>
     <div class="faq-item"><h2>How do I get SRT or VTT subtitles?</h2><p>Every result comes as timestamped segments. Edit any line, then click Download SRT, Download VTT or Download TXT. SRT and VTT use the standard time format accepted by YouTube, Premiere, DaVinci Resolve and most players and editors.</p></div>
-    <div class="faq-item"><h2>Why is the first run slower?</h2><p>The first time you use a model, your browser downloads the Whisper weights from huggingface.co (about 45 MB for Tiny or 81 MB for Base on WebAssembly; about 124 MB or 210 MB with the fp32 + q4 weights used on WebGPU) and caches them. Later runs load from the cache, so no download is needed.</p></div>
+    <div class="faq-item"><h2>Why is the first run slower?</h2><p>The first time you use a model, your browser downloads the Whisper weights from huggingface.co (about 45 MB for Tiny, 81 MB for Base or 253 MB for Small on WebAssembly; about 124 MB, 210 MB or 590 MB with the fp32 + q4 weights used on WebGPU) and caches them. Later runs load from the cache, so no download is needed.</p></div>
     <div class="faq-item"><h2>Does it work offline and on phones?</h2><p>Once the page and the model are cached, everything works without a network connection. Phones and tablets can transcribe short clips too, but they are slower and have less memory — a desktop browser with WebGPU is recommended for long recordings. If WebGPU is unavailable or slow on your machine, add ?device=wasm to the URL to use WebAssembly instead.</p></div>
     <div class="faq-item"><h2>Is there a length or minute limit?</h2><p>No artificial limit. Single files can be up to 500 MB, and audio is processed in 30-second windows with a 5-second overlap to keep long recordings stable. How long a file you can actually transcribe depends on your device’s speed and memory; WebAssembly on a CPU can be slower than real time for long audio.</p></div>
-    <div class="faq-item"><h2>Can it label different speakers?</h2><p>Not yet. Speaker diarization is outside this first version — the model does not know who said what. Manual speaker tagging is on the roadmap and may arrive with Pro.</p></div>
-    <div class="faq-item"><h2>What is stored on my device?</h2><p>Only the cached model files in your browser’s Cache Storage, so the model opens instantly next time. There are no cookies, no analytics, no localStorage entries and no account.</p></div>
-    <div class="faq-item"><h2>What is WaveOrbit Pro?</h2><p>Pro is a planned one-time $9 lifetime licence for heavier workflows: a batch queue with ZIP download, the higher-accuracy Small model, word-level timestamps and DOCX/CSV export. It is not on sale yet; the free tool remains free and unlimited.</p></div>
+    <div class="faq-item"><h2>Can it label different speakers?</h2><p>Not yet. Speaker diarization is outside this version — the model does not know who said what. Manual speaker tagging is on the roadmap.</p></div>
+    <div class="faq-item"><h2>What is stored on my device?</h2><p>Your browser’s Cache Storage holds the downloaded Whisper model files (so later runs open instantly). localStorage stores only your cookie-consent choice (waveorbit_consent) and, if you activate Pro, your license key (waveorbit_pro_license). There is no account, and Google Analytics cookies are used only if you accept them in the cookie banner.</p></div>
+    <div class="faq-item"><h2>What is WaveOrbit Pro?</h2><p>WaveOrbit Pro is an optional one-time $9 lifetime licence: a batch queue for up to 20 audio/video files with one-click ZIP download, the higher-accuracy Whisper Small model, and structured CSV, JSON (with segment timestamps) and DOCX export. Buy it on Gumroad and paste your license key in ‘Already bought? Activate license’. The free tool remains free and unlimited.</p></div>
     <div class="faq-item"><h2>Which open-source projects power WaveOrbit?</h2><p>OpenAI Whisper (MIT) for speech recognition, Hugging Face transformers.js (Apache-2.0) and ONNX Runtime Web (MIT) to run it in the browser. Full details are in <a href="THIRD_PARTY_LICENSES.md">THIRD_PARTY_LICENSES.md</a>.</p></div>
     <div class="faq-item"><h2>Can I use the transcripts commercially?</h2><p>Yes. Your recordings and transcripts are yours, and Whisper is released under the MIT licence. The free tool places no restriction on commercial use.</p></div>
     <div class="faq-item"><h2>How does WaveOrbit compare with Otter, Notta, TurboScribe and VEED?</h2><p>Those services upload your recording to their cloud and their free tiers are capped: Otter gives 3 lifetime file imports and 30-minute files, Notta limits conversations to 3 minutes, TurboScribe to 3 files a day and 30 minutes per file, and VEED watermarks free exports. WaveOrbit has no file or minute cap, never uploads your file and adds no watermark.</p></div>
@@ -194,11 +214,13 @@
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <div><strong>WaveOrbit</strong> · 100% in your browser. No uploads, no accounts, no tracking.</div>
-    <div class="footer-links"><a href="index.html#tool">Transcribe a file</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/2chil/WaveOrbit" rel="noopener">GitHub</a></div>
+    <div><strong>WaveOrbit</strong> · 100% in your browser. No uploads, no accounts. Analytics only with your consent.</div>
+    <div class="footer-links"><a href="index.html#tool">Transcribe a file</a><a href="index.html#guides">Guides</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/2chil/WaveOrbit" rel="noopener">GitHub</a></div>
+    <div class="footer-network"><span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span><a href="https://snipbg.runlocaltools.com/">SnipBG</a><a href="https://textorbit.runlocaltools.com/">TextOrbit</a><a href="https://signlane.runlocaltools.com/">SignLane</a><a href="https://saveimageas.runlocaltools.com/">Save Image As</a><a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a></div>
     <div class="footer-credits">Whisper (MIT) · <a href="https://github.com/huggingface/transformers.js" rel="noopener">Transformers.js</a> (Apache-2.0) · <a href="https://onnxruntime.ai/docs/tutorials/web/" rel="noopener">ONNX Runtime Web</a> (MIT) · <a href="THIRD_PARTY_LICENSES.md">Licenses</a></div>
   </div>
 </footer>
+<script src="assets/consent.js" defer></script>
 <script>
   var nt = document.getElementById('navToggle'), sn = document.getElementById('siteNav');
   if (nt) nt.addEventListener('click', function () { var o = sn.classList.toggle('open'); nt.setAttribute('aria-expanded', o ? 'true' : 'false'); });

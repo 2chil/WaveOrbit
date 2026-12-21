@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('waveorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-TGQ2DCW80C');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TGQ2DCW80C"></script>
+<title>MP3 to Text — Free Online Transcriber, No Upload | WaveOrbit</title>
+<meta name="description" content="Convert MP3 files to text and SRT/VTT subtitles in your browser. Whisper runs on your device — free, unlimited, no upload, no sign-up, 99 languages." />
+<link rel="canonical" href="https://waveorbit.runlocaltools.com/mp3-to-text.html" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#070b16" />
+<meta property="og:site_name" content="WaveOrbit" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="MP3 to Text — Free Online Transcriber, No Upload | WaveOrbit" />
+<meta property="og:description" content="Convert MP3 files to text and SRT/VTT subtitles in your browser. Whisper runs on your device — free, unlimited, no upload, no sign-up, 99 languages." />
+<meta property="og:url" content="https://waveorbit.runlocaltools.com/mp3-to-text.html" />
+<meta property="og:image" content="https://waveorbit.runlocaltools.com/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="MP3 to Text — Free Online Transcriber, No Upload | WaveOrbit" />
+<meta name="twitter:description" content="Convert MP3 files to text and SRT/VTT subtitles in your browser. Whisper runs on your device — free, unlimited, no upload, no sign-up, 99 languages." />
+<meta name="twitter:image" content="https://waveorbit.runlocaltools.com/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "MP3 to Text — Free Online Transcriber, No Upload | WaveOrbit",
+      "url": "https://waveorbit.runlocaltools.com/mp3-to-text.html",
+      "description": "Convert MP3 files to text and SRT/VTT subtitles in your browser. Whisper runs on your device — free, unlimited, no upload, no sign-up, 99 languages.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "WaveOrbit",
+        "url": "https://waveorbit.runlocaltools.com/"
+      },
+      "about": {
+        "@type": "SoftwareApplication",
+        "name": "WaveOrbit",
+        "applicationCategory": "MultimediaApplication"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "WaveOrbit",
+          "item": "https://waveorbit.runlocaltools.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "MP3 to text",
+          "item": "https://waveorbit.runlocaltools.com/mp3-to-text.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I convert an MP3 to text?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open WaveOrbit, drop your MP3 into the drop zone (or click Choose file), let the Whisper model run on your device, then edit the timestamped transcript and download it as TXT, SRT or VTT."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a file size or length limit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Single MP3 files can be up to 500 MB. There is no minute cap or daily quota — how long a recording you can process depends only on your device’s memory and speed. Audio is processed in 30-second windows with a 5-second overlap to keep long files stable."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my MP3 files uploaded anywhere?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The MP3 is decoded and transcribed inside your browser tab. The only network request related to the model is a one-time download of the Whisper weights from huggingface.co, which your browser caches."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I get SRT subtitles from an MP3?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Every result comes as timestamped segments and exports to SubRip (SRT) and WebVTT (VTT) as well as plain TXT — free."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work offline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "After the page and the model are cached, yes — disconnect from the network and it still transcribes another MP3. Add ?device=wasm to force the CPU WebAssembly path if WebGPU is unavailable."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which MP3 bitrates and sample rates are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every MP3 your browser can decode — typical 32–320 kbps CBR and VBR files at 8–48 kHz. WaveOrbit decodes them to 16 kHz mono, the format Whisper expects."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "WaveOrbit — Local Audio & Video Transcription",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any (web browser)",
+      "url": "https://waveorbit.runlocaltools.com/",
+      "offers": [
+        {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "name": "Free"
+        },
+        {
+          "@type": "Offer",
+          "name": "WaveOrbit Pro — Lifetime License",
+          "price": "9",
+          "priceCurrency": "USD",
+          "url": "https://2chil.gumroad.com/l/waveorbit-pro"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="visually-hidden" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="WaveOrbit home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></span>
+      <span>Wave<em>Orbit</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="index.html#guides" class="nav-cta">Guides</a><a href="index.html#pro" class="nav-cta">Pro</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="index.html#tool" class="nav-cta">Transcribe a file</a>
+    </nav>
+  </div>
+</header>
+<main class="doc" id="content">
+  <div class="container-narrow">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">›</span> <span>MP3 to text</span></nav>
+    <h1>MP3 to text — convert MP3 files to transcripts and subtitles</h1>
+    <p class="doc-lead">Turn MP3 recordings into editable, timestamped text and SRT/VTT subtitles. Free, unlimited, 99 languages, and 100% on your device — no upload, no sign-up.</p>
+    <p class="guide-cta"><a class="btn-primary" href="index.html#tool">Transcribe a file free →</a> <a class="btn-secondary" href="index.html#pro">See Pro ($9 once)</a></p>
+
+
+    <h2>MP3 to text in your browser — no upload, no account</h2>
+    <p>MP3 is still the most common format for podcasts, voice memos, lectures and meeting recordings. Converting an MP3 to accurate text usually means uploading it to a cloud service, signing up, and hitting a free-tier cap. WaveOrbit skips all of that: the MP3 is decoded by your browser’s Web Audio API, resampled to 16 kHz mono, and transcribed by OpenAI Whisper running locally on your device.</p>
+
+    <h2>How to convert MP3 to text</h2>
+    <ol class="steps">
+      <li><strong>Open WaveOrbit</strong> — it runs in Chrome, Edge, Safari and Firefox on Windows, macOS, Linux, Android and iOS.</li>
+      <li><strong>Drop your MP3</strong> into the drop zone, or click <em>Choose file</em> and pick it from your device.</li>
+      <li><strong>Wait for Whisper</strong> — the progress panel shows the one-time model download (cached afterwards), language detection and transcription on WebGPU or WebAssembly.</li>
+      <li><strong>Edit &amp; export</strong> — fix any line, then download <strong>TXT</strong>, <strong>SRT</strong> or <strong>VTT</strong>, or copy the text to the clipboard.</li>
+    </ol>
+
+    <h2>What you can do with the result</h2>
+    <ul>
+      <li><strong>Podcast show notes</strong> — a clean transcript you can skim and quote.</li>
+      <li><strong>Subtitles</strong> — SRT/VTT with millisecond timestamps for YouTube, Premiere, DaVinci Resolve and players.</li>
+      <li><strong>Meeting notes &amp; voice memos</strong> — searchable text instead of re-listening.</li>
+      <li><strong>Interviews and lectures</strong> — readable text in 99 languages, with an optional translate-to-English output.</li>
+    </ul>
+
+    <h2>Accuracy and models for MP3 transcription</h2>
+    <p>Whisper <strong>Tiny</strong> (about 45 MB) is quick and good for clear speech; <strong>Base</strong> (about 81 MB) is noticeably better with accents, noise and technical words; <strong>Small</strong> (about 253 MB, included with the one-time $9 <a href="index.html#pro">Pro license</a>) is the most accurate of the three. All three are cached in your browser after the first download, so later MP3s load from the cache and can even be transcribed offline.</p>
+
+    <h2>Beyond TXT and SRT: structured exports (Pro)</h2>
+    <p>The free tool exports TXT, SRT and VTT. With <a href="index.html#pro">WaveOrbit Pro</a> you also get <strong>CSV</strong> (one row per segment with start/end times and word counts), <strong>JSON</strong> with segment timestamps and metadata, and a Word-ready <strong>DOCX</strong> transcript — plus a batch queue that transcribes up to 20 MP3s in one run and downloads every file’s TXT, SRT, VTT, CSV, JSON and DOCX in a single ZIP.</p>
+
+    <h2>Privacy</h2>
+    <p>Your MP3 never leaves your device: no upload endpoint exists on the site. The only requests are the static page files, the one-time Whisper model download from huggingface.co, and — only if you accept cookies — Google Analytics 4 events that never include your audio, transcript or file name. See the <a href="privacy.html">privacy policy</a>.</p>
+    
+
+    <h2>Frequently asked questions</h2>
+<div class="faq-item"><h2>How do I convert an MP3 to text?</h2><p>Open WaveOrbit, drop your MP3 into the drop zone (or click Choose file), let the Whisper model run on your device, then edit the timestamped transcript and download it as TXT, SRT or VTT.</p></div>
+<div class="faq-item"><h2>Is there a file size or length limit?</h2><p>Single MP3 files can be up to 500 MB. There is no minute cap or daily quota — how long a recording you can process depends only on your device’s memory and speed. Audio is processed in 30-second windows with a 5-second overlap to keep long files stable.</p></div>
+<div class="faq-item"><h2>Are my MP3 files uploaded anywhere?</h2><p>No. The MP3 is decoded and transcribed inside your browser tab. The only network request related to the model is a one-time download of the Whisper weights from huggingface.co, which your browser caches.</p></div>
+<div class="faq-item"><h2>Can I get SRT subtitles from an MP3?</h2><p>Yes. Every result comes as timestamped segments and exports to SubRip (SRT) and WebVTT (VTT) as well as plain TXT — free.</p></div>
+<div class="faq-item"><h2>Does it work offline?</h2><p>After the page and the model are cached, yes — disconnect from the network and it still transcribes another MP3. Add ?device=wasm to force the CPU WebAssembly path if WebGPU is unavailable.</p></div>
+<div class="faq-item"><h2>Which MP3 bitrates and sample rates are supported?</h2><p>Every MP3 your browser can decode — typical 32–320 kbps CBR and VBR files at 8–48 kHz. WaveOrbit decodes them to 16 kHz mono, the format Whisper expects.</p></div>
+
+    <p class="guide-cta"><a class="btn-primary" href="index.html#tool">Transcribe a file free →</a></p>
+
+<section class="section" style="padding-top: 8px;">
+  <h2 style="margin-top: 34px;">Related guides</h2>
+  <div class="guide-grid">
+    <a class="guide-card" href="transcribe-audio-to-text.html"><strong>Transcribe audio to text</strong><span>Turn any recording into a timestamped transcript.</span></a>
+    <a class="guide-card" href="video-to-text.html"><strong>Video to text</strong><span>Transcribe MP4, MOV, WebM and MKV audio.</span></a>
+    <a class="guide-card" href="otter-ai-alternative.html"><strong>Otter.ai alternative</strong><span>A free, local alternative to Otter with no minute cap.</span></a>
+    <a class="guide-card" href="korean-audio-to-text.html"><strong>Korean audio to text</strong><span>한국어 받아쓰기 — transcribe Korean recordings locally.</span></a>
+  </div>
+</section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div><strong>WaveOrbit</strong> · 100% in your browser. No uploads, no accounts. Analytics only with your consent.</div>
+    <div class="footer-links"><a href="index.html#tool">Transcribe a file</a><a href="index.html#guides">Guides</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/2chil/WaveOrbit" rel="noopener">GitHub</a></div>
+    <div class="footer-network"><span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span><a href="https://snipbg.runlocaltools.com/">SnipBG</a><a href="https://textorbit.runlocaltools.com/">TextOrbit</a><a href="https://signlane.runlocaltools.com/">SignLane</a><a href="https://saveimageas.runlocaltools.com/">Save Image As</a><a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a></div>
+    <div class="footer-credits">Whisper (MIT) · <a href="https://github.com/huggingface/transformers.js" rel="noopener">Transformers.js</a> (Apache-2.0) · <a href="https://onnxruntime.ai/docs/tutorials/web/" rel="noopener">ONNX Runtime Web</a> (MIT) · <a href="THIRD_PARTY_LICENSES.md">Licenses</a></div>
+  </div>
+</footer>
+<script src="assets/consent.js" defer></script>
+<script>
+  var nt = document.getElementById('navToggle'), sn = document.getElementById('siteNav');
+  if (nt) nt.addEventListener('click', function () { var o = sn.classList.toggle('open'); nt.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+</script>
+</body>
+</html>

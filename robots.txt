@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://runlocaltools.com/WaveOrbit/sitemap.xml
+Sitemap: https://waveorbit.runlocaltools.com/sitemap.xml

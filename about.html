@@ -3,23 +3,43 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('waveorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-TGQ2DCW80C');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TGQ2DCW80C"></script>
 <title>About — WaveOrbit Local Audio &amp; Video Transcription</title>
-<meta name="description" content="Why WaveOrbit exists, how Whisper runs entirely inside your browser with WebGPU or WebAssembly, which models it uses, and its honest limits." />
-<link rel="canonical" href="https://runlocaltools.com/WaveOrbit/about.html" />
+<meta name="description" content="Why WaveOrbit exists, how Whisper runs entirely inside your browser with WebGPU or WebAssembly, which models it uses (Tiny, Base and Pro's Small), and its honest limits." />
+<link rel="canonical" href="https://waveorbit.runlocaltools.com/about.html" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="theme-color" content="#070b16" />
 <meta property="og:site_name" content="WaveOrbit" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="About — WaveOrbit Local Audio &amp; Video Transcription" />
-<meta property="og:description" content="Why WaveOrbit exists, how Whisper runs entirely inside your browser with WebGPU or WebAssembly, which models it uses, and its honest limits." />
-<meta property="og:url" content="https://runlocaltools.com/WaveOrbit/about.html" />
-<meta property="og:image" content="https://runlocaltools.com/WaveOrbit/assets/og-image.png" />
+<meta property="og:description" content="Why WaveOrbit exists, how Whisper runs entirely inside your browser with WebGPU or WebAssembly, which models it uses (Tiny, Base and Pro's Small), and its honest limits." />
+<meta property="og:url" content="https://waveorbit.runlocaltools.com/about.html" />
+<meta property="og:image" content="https://waveorbit.runlocaltools.com/assets/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="About — WaveOrbit Local Audio &amp; Video Transcription" />
-<meta name="twitter:description" content="Why WaveOrbit exists, how Whisper runs entirely inside your browser with WebGPU or WebAssembly, which models it uses, and its honest limits." />
-<meta name="twitter:image" content="https://runlocaltools.com/WaveOrbit/assets/og-image.png" />
+<meta name="twitter:description" content="Why WaveOrbit exists, how Whisper runs entirely inside your browser with WebGPU or WebAssembly, which models it uses (Tiny, Base and Pro's Small), and its honest limits." />
+<meta name="twitter:image" content="https://waveorbit.runlocaltools.com/assets/og-image.png" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/style.css" />
 <script type="application/ld+json">
@@ -27,12 +47,12 @@
   "@context": "https://schema.org",
   "@type": "AboutPage",
   "name": "About WaveOrbit",
-  "url": "https://runlocaltools.com/WaveOrbit/about.html",
+  "url": "https://waveorbit.runlocaltools.com/about.html",
   "description": "WaveOrbit is a private, in-browser transcription tool powered by OpenAI Whisper — your recordings never leave your device.",
   "isPartOf": {
     "@type": "WebSite",
     "name": "WaveOrbit",
-    "url": "https://runlocaltools.com/WaveOrbit/"
+    "url": "https://waveorbit.runlocaltools.com/"
   }
 }
 </script>
@@ -49,7 +69,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <nav class="site-nav" id="siteNav" aria-label="Main">
-      <a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="index.html#tool" class="nav-cta">Transcribe a file</a>
+      <a href="index.html#guides" class="nav-cta">Guides</a><a href="index.html#pro" class="nav-cta">Pro</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="index.html#tool" class="nav-cta">Transcribe a file</a>
     </nav>
   </div>
 </header>
@@ -66,7 +86,7 @@
     <h2>How it works</h2>
     <ol>
       <li><strong>Decode.</strong> The browser’s Web Audio API decodes your MP3, WAV, M4A, OGG, FLAC, WebM, MP4 or MOV file — for videos, the audio track is extracted automatically — and resamples it to 16 kHz mono, the format Whisper expects.</li>
-      <li><strong>Load Whisper once.</strong> The model (OpenAI Whisper Tiny or Base, exported to ONNX by <a href="https://huggingface.co/onnx-community" rel="noopener">onnx-community</a>) is fetched once from huggingface.co and cached in your browser. On WebGPU WaveOrbit uses Hugging Face’s recommended Whisper mix — an fp32 encoder with a 4-bit (q4) decoder — because half-precision (fp16) is not available on every GPU; if WebGPU fails, it falls back to WebAssembly automatically. Later visits load the model from the cache.</li>
+      <li><strong>Load Whisper once.</strong> The model (OpenAI Whisper Tiny or Base — and Small with Pro — exported to ONNX by <a href="https://huggingface.co/onnx-community" rel="noopener">onnx-community</a>) is fetched once from huggingface.co and cached in your browser. On WebGPU WaveOrbit uses Hugging Face’s recommended Whisper mix — an fp32 encoder with a 4-bit (q4) decoder — because half-precision (fp16) is not available on every GPU; if WebGPU fails, it falls back to WebAssembly automatically. Later visits load the model from the cache.</li>
       <li><strong>Run locally.</strong> <a href="https://github.com/huggingface/transformers.js" rel="noopener">Transformers.js</a> runs the model through <a href="https://onnxruntime.ai/docs/tutorials/web/" rel="noopener">ONNX Runtime Web</a> on WebGPU when your browser supports it (fast GPU inference) or falls back to WebAssembly on the CPU. Audio is processed in 30-second windows with a 5-second overlap to keep long recordings stable.</li>
       <li><strong>Detect, transcribe, export.</strong> When the language is set to Auto-detect, WaveOrbit reads the most likely language token from one decoder step on the start-of-transcript token, then transcribes in that language (or translates to English if you choose that option). Results come back as timestamped segments you can edit, copy, or download as TXT, SRT and VTT.</li>
     </ol>
@@ -77,14 +97,15 @@
       <tbody>
         <tr><td>Whisper Tiny</td><td>~45 MB</td><td>~124 MB</td><td>Quick notes, short clips, clear speech</td></tr>
         <tr><td>Whisper Base</td><td>~81 MB</td><td>~210 MB</td><td>Accents, background noise, technical words</td></tr>
+        <tr><td>Whisper Small (Pro)</td><td>~253 MB</td><td>~590 MB</td><td>Best accuracy: heavy accents, noise, technical vocabulary</td></tr>
       </tbody>
     </table>
-    <p>The weights are served from <code>onnx-community/whisper-tiny</code> and <code>onnx-community/whisper-base</code> on Hugging Face (OpenAI Whisper, MIT licence). Files are cached in your browser’s Cache Storage under <code>transformers-cache</code>. On WebGPU, <code>encoder_model.onnx</code> (fp32) and <code>decoder_model_merged_q4.onnx</code> (q4) are downloaded; on WebAssembly, <code>encoder_model_quantized.onnx</code> and <code>decoder_model_merged_quantized.onnx</code> (q8).</p>
+    <p>The weights are served from <code>onnx-community/whisper-tiny</code>, <code>onnx-community/whisper-base</code> and (for Pro) <code>onnx-community/whisper-small</code> on Hugging Face (OpenAI Whisper, MIT licence). Files are cached in your browser’s Cache Storage under <code>transformers-cache</code>. On WebGPU, <code>encoder_model.onnx</code> (fp32) and <code>decoder_model_merged_q4.onnx</code> (q4) are downloaded; on WebAssembly, <code>encoder_model_quantized.onnx</code> and <code>decoder_model_merged_quantized.onnx</code> (q8).</p>
 
     <h2>Honest limits</h2>
     <ul>
       <li><strong>Speaker labels are not included.</strong> WaveOrbit does not yet know who said what; speaker diarization is outside this first version. Manual speaker tagging is on the roadmap.</li>
-      <li><strong>Accuracy depends on the model and the audio.</strong> Tiny is fast but mishears accents, names and technical terms more often; Base is better. No speech recogniser is perfect — review names, numbers and important lines before relying on a transcript.</li>
+      <li><strong>Accuracy depends on the model and the audio.</strong> Tiny is fast but mishears accents, names and technical terms more often; Base is better; Whisper Small (Pro) is the most accurate of the three. No speech recogniser is perfect — review names, numbers and important lines before relying on a transcript.</li>
       <li><strong>Speed depends on your device.</strong> WebGPU is much faster than WebAssembly on a CPU, which can be slower than real time for long recordings. Phones work for short clips but have less memory.</li>
       <li><strong>Size limits.</strong> Single files can be up to 500 MB. Very long recordings are bounded by your device’s memory and by the browser’s ability to decode the file.</li>
       <li><strong>No cloud history or sync.</strong> Nothing is stored on a server — which also means there is no transcript library across devices. Download what you want to keep.</li>
@@ -102,11 +123,13 @@
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <div><strong>WaveOrbit</strong> · 100% in your browser. No uploads, no accounts, no tracking.</div>
-    <div class="footer-links"><a href="index.html#tool">Transcribe a file</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/2chil/WaveOrbit" rel="noopener">GitHub</a></div>
+    <div><strong>WaveOrbit</strong> · 100% in your browser. No uploads, no accounts. Analytics only with your consent.</div>
+    <div class="footer-links"><a href="index.html#tool">Transcribe a file</a><a href="index.html#guides">Guides</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/2chil/WaveOrbit" rel="noopener">GitHub</a></div>
+    <div class="footer-network"><span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span><a href="https://snipbg.runlocaltools.com/">SnipBG</a><a href="https://textorbit.runlocaltools.com/">TextOrbit</a><a href="https://signlane.runlocaltools.com/">SignLane</a><a href="https://saveimageas.runlocaltools.com/">Save Image As</a><a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a></div>
     <div class="footer-credits">Whisper (MIT) · <a href="https://github.com/huggingface/transformers.js" rel="noopener">Transformers.js</a> (Apache-2.0) · <a href="https://onnxruntime.ai/docs/tutorials/web/" rel="noopener">ONNX Runtime Web</a> (MIT) · <a href="THIRD_PARTY_LICENSES.md">Licenses</a></div>
   </div>
 </footer>
+<script src="assets/consent.js" defer></script>
 <script>
   var nt = document.getElementById('navToggle'), sn = document.getElementById('siteNav');
   if (nt) nt.addEventListener('click', function () { var o = sn.classList.toggle('open'); nt.setAttribute('aria-expanded', o ? 'true' : 'false'); });

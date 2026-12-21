@@ -3,23 +3,43 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('waveorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-TGQ2DCW80C');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TGQ2DCW80C"></script>
 <title>Privacy Policy — WaveOrbit</title>
-<meta name="description" content="WaveOrbit processes audio and video entirely in your browser. No file uploads, no accounts, no cookies, no analytics — here is exactly what happens to your data." />
-<link rel="canonical" href="https://runlocaltools.com/WaveOrbit/privacy.html" />
+<meta name="description" content="WaveOrbit processes audio and video entirely in your browser. No file uploads, no accounts; Google Analytics only with your consent (Consent Mode v2, denied by default)." />
+<link rel="canonical" href="https://waveorbit.runlocaltools.com/privacy.html" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="theme-color" content="#070b16" />
 <meta property="og:site_name" content="WaveOrbit" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Privacy Policy — WaveOrbit" />
-<meta property="og:description" content="WaveOrbit processes audio and video entirely in your browser. No file uploads, no accounts, no cookies, no analytics — here is exactly what happens to your data." />
-<meta property="og:url" content="https://runlocaltools.com/WaveOrbit/privacy.html" />
-<meta property="og:image" content="https://runlocaltools.com/WaveOrbit/assets/og-image.png" />
+<meta property="og:description" content="WaveOrbit processes audio and video entirely in your browser. No file uploads, no accounts; Google Analytics only with your consent (Consent Mode v2, denied by default)." />
+<meta property="og:url" content="https://waveorbit.runlocaltools.com/privacy.html" />
+<meta property="og:image" content="https://waveorbit.runlocaltools.com/assets/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Privacy Policy — WaveOrbit" />
-<meta name="twitter:description" content="WaveOrbit processes audio and video entirely in your browser. No file uploads, no accounts, no cookies, no analytics — here is exactly what happens to your data." />
-<meta name="twitter:image" content="https://runlocaltools.com/WaveOrbit/assets/og-image.png" />
+<meta name="twitter:description" content="WaveOrbit processes audio and video entirely in your browser. No file uploads, no accounts; Google Analytics only with your consent (Consent Mode v2, denied by default)." />
+<meta name="twitter:image" content="https://waveorbit.runlocaltools.com/assets/og-image.png" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/style.css" />
 <script type="application/ld+json">
@@ -27,12 +47,12 @@
   "@context": "https://schema.org",
   "@type": "WebPage",
   "name": "Privacy Policy — WaveOrbit",
-  "url": "https://runlocaltools.com/WaveOrbit/privacy.html",
-  "description": "WaveOrbit runs entirely in your browser: no uploads, no accounts, no cookies, no analytics.",
+  "url": "https://waveorbit.runlocaltools.com/privacy.html",
+  "description": "WaveOrbit processes audio and video entirely in your browser. No file uploads, no accounts; Google Analytics only with your consent.",
   "isPartOf": {
     "@type": "WebSite",
     "name": "WaveOrbit",
-    "url": "https://runlocaltools.com/WaveOrbit/"
+    "url": "https://waveorbit.runlocaltools.com/"
   }
 }
 </script>
@@ -49,7 +69,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <nav class="site-nav" id="siteNav" aria-label="Main">
-      <a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="index.html#tool" class="nav-cta">Transcribe a file</a>
+      <a href="index.html#guides" class="nav-cta">Guides</a><a href="index.html#pro" class="nav-cta">Pro</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="index.html#tool" class="nav-cta">Transcribe a file</a>
     </nav>
   </div>
 </header>
@@ -60,24 +80,46 @@
     <p class="doc-lead">Effective December 22, 2026 · WaveOrbit is a static, browser-only web tool. This page explains, in plain language, what data is and is not processed.</p>
 
     <div class="grid-2" style="margin: 0 0 26px;">
-      <div class="card"><h3 style="margin:0 0 4px;">No account</h3><p>You do not sign up, log in, or give us a name or email address.</p></div>
+      <div class="card"><h3 style="margin:0 0 4px;">No account</h3><p>You do not sign up, log in, or give us a name or email address to use the tool.</p></div>
       <div class="card"><h3 style="margin:0 0 4px;">No uploads</h3><p>Your audio and video files are decoded and transcribed inside your browser tab. They are never sent to us or anyone else.</p></div>
-      <div class="card"><h3 style="margin:0 0 4px;">No cookies or analytics</h3><p>The site sets no cookies, runs no analytics, no ads and no tracking scripts, and writes nothing to localStorage.</p></div>
+      <div class="card"><h3 style="margin:0 0 4px;">Analytics only with consent</h3><p>Google Analytics 4 is configured with Consent Mode v2 and is denied by default. It runs only if you click Accept in the cookie banner. No ads, no ad signals.</p></div>
       <div class="card"><h3 style="margin:0 0 4px;">No server of ours</h3><p>There is no application server or database. The site is a set of static files hosted on GitHub Pages.</p></div>
     </div>
 
     <h2>What happens to your audio and transcript</h2>
     <ul>
       <li><strong>Audio/video file.</strong> It is read from your device into the browser’s memory, decoded with the Web Audio API to 16 kHz mono, and processed by the Whisper model running locally (WebGPU or WebAssembly). No network request contains your file, its name, or any sample of its audio.</li>
-      <li><strong>Transcript and edits.</strong> They exist only in the memory of the open browser tab. When you click Download TXT / SRT / VTT or Copy, your browser saves the text or copies it locally — nothing leaves your device.</li>
+      <li><strong>Transcript and edits.</strong> They exist only in the memory of the open browser tab. When you click Download TXT / SRT / VTT / CSV / JSON / DOCX or Copy, your browser saves the text or copies it locally — nothing leaves your device.</li>
+      <li><strong>Pro batch mode.</strong> Extra files you add to the batch queue are read into memory the same way, transcribed one by one on your device, and bundled into a ZIP locally. Nothing is uploaded.</li>
       <li><strong>Closing the tab</strong> discards the audio, the transcript and the model from memory. Reloading the page clears them too.</li>
     </ul>
 
     <h2>What is stored on your device</h2>
     <ul>
-      <li><strong>Model cache (Cache Storage).</strong> The first time you use a Whisper model, the model files (about 45–210 MB depending on model and engine) are downloaded from <code>huggingface.co</code> and stored in your browser’s Cache Storage under the cache name <code>transformers-cache</code>, so later runs work instantly and offline. You can delete it at any time through your browser’s site data settings.</li>
+      <li><strong>Model cache (Cache Storage).</strong> The first time you use a Whisper model, the model files (about 45–590 MB depending on model and engine: Tiny ~45/124 MB, Base ~81/210 MB, Small ~253/590 MB for WebAssembly/WebGPU) are downloaded from <code>huggingface.co</code> and stored in your browser’s Cache Storage under the cache name <code>transformers-cache</code>, so later runs work instantly and offline. You can delete it at any time through your browser’s site data settings.</li>
+      <li><strong>Cookie choice (localStorage <code>waveorbit_consent</code>).</strong> Your Accept/Decline answer from the cookie banner, so the banner is not shown again. You can change it with the <strong>Cookie settings</strong> link in the footer.</li>
+      <li><strong>Pro license (localStorage <code>waveorbit_pro_license</code>).</strong> Only if you activate WaveOrbit Pro: the license key you paste, the email address returned by Gumroad for that purchase, and the activation/check timestamps. It stays in this browser only; <strong>Deactivate this browser</strong> removes it.</li>
       <li><strong>Static files (HTTP cache).</strong> Your browser may cache the site’s CSS, JavaScript and WebAssembly files like any other website.</li>
-      <li><strong>Nothing else.</strong> No cookies, no localStorage, no sessionStorage, no IndexedDB records beyond the model cache above.</li>
+      <li><strong>Nothing else.</strong> No sessionStorage, no IndexedDB records beyond the model cache above, and no cookies of our own.</li>
+    </ul>
+
+    <h2 id="cookies">Cookies and analytics (Google Analytics 4)</h2>
+    <p>We use Google Analytics 4 (measurement ID <code>G-TGQ2DCW80C</code>, property “WaveOrbit”) to count visits and see which parts of the tool are used. It is loaded with <strong>Google Consent Mode v2</strong>: <code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code> and <code>analytics_storage</code> all start as <strong>denied</strong>, and the Google tag (gtag.js from <code>googletagmanager.com</code>) is loaded so that your choice can be applied.</p>
+    <ul>
+      <li><strong>If you decline</strong> (or do not choose): analytics storage stays denied — Google Analytics does not set analytics cookies (<code>_ga</code>, <code>_ga_*</code>) for you, and no measurement events are sent.</li>
+      <li><strong>If you accept</strong>: <code>analytics_storage</code> becomes granted, Google Analytics cookies are set by Google, and page views plus a small set of events are measured: <code>transcribe_start</code>, <code>transcribe_complete</code>, <code>transcript_export</code>, <code>pro_cta_click</code>, <code>pro_activate</code>, <code>pro_deactivate</code>, <code>pro_gate_click</code>, <code>batch_start</code>, <code>batch_complete</code> and <code>zip_download</code>.</li>
+      <li><strong>What the events contain:</strong> only non-identifying parameters such as the model name (Tiny/Base/Small), the engine (WebGPU/WebAssembly), a language code, audio duration and segment/word counts, the export format, and which Pro button was clicked. <strong>Never</strong> your audio, transcripts, file names, license key, email address or any input text.</li>
+      <li><strong>Who processes it:</strong> Google Ireland Limited / Google LLC as a data processor. Request metadata such as IP address and user agent is received by Google as for any website. See <a href="https://policies.google.com/privacy" rel="noopener">Google’s Privacy Policy</a> and <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses data</a>.</li>
+      <li><strong>Change your choice:</strong> click <strong>Cookie settings</strong> in the footer to reopen the banner, or clear the site data in your browser settings.</li>
+      <li><strong>No advertising:</strong> this site runs no ads, no AdSense, no remarketing and no social widgets, and all advertising consent signals stay denied.</li>
+    </ul>
+
+    <h2>Pro purchases and license verification</h2>
+    <ul>
+      <li><strong>Checkout</strong> is handled by Gumroad (link: <code>2chil.gumroad.com/l/waveorbit-pro</code>). Gumroad processes your payment details as the merchant of record and sends you a license key by email; we never see your card details.</li>
+      <li><strong>Activation:</strong> when you paste a license key into the Pro dialog, your browser sends an HTTPS request to <code>api.gumroad.com/v2/licenses/verify</code> containing the WaveOrbit Pro product ID and the license key (plus <code>increment_uses_count=false</code>). Gumroad answers whether the key is valid and whether the purchase was refunded or charged back, and returns the buyer email address and purchase ID. This request is also made weekly while Pro is active to re-check the license.</li>
+      <li><strong>What is not sent:</strong> no audio, transcript, file name or other content of yours is included in the request.</li>
+      <li><strong>Local storage:</strong> as described above, the key and email from Gumroad are kept in this browser’s localStorage so Pro stays unlocked without an account.</li>
     </ul>
 
     <h2>Network requests this site makes</h2>
@@ -86,9 +128,12 @@
       <tbody>
         <tr><td>This site (GitHub Pages)</td><td>HTML, CSS, JavaScript, WebAssembly runtime (<code>onnxruntime-web</code>), favicon, images</td><td>Page load</td></tr>
         <tr><td><code>huggingface.co</code> (and its file CDN)</td><td>Whisper model configuration and weights (GET only)</td><td>Only the first time a model is used, then cached in your browser</td></tr>
+        <tr><td><code>www.googletagmanager.com</code> · <code>*.google-analytics.com</code></td><td>The Google tag script, then Analytics measurement requests only if analytics storage is granted</td><td>Script on page load (Consent Mode v2, denied by default); measurement only after Accept</td></tr>
+        <tr><td><code>api.gumroad.com</code></td><td>License verification (product ID + license key) when you activate or re-check a Pro license</td><td>On activation and at most once a week while Pro is active</td></tr>
+        <tr><td><code>2chil.gumroad.com</code></td><td>The Pro product page</td><td>Only when you click a “Buy” link</td></tr>
       </tbody>
     </table>
-    <p>No audio, transcript, file name or other content of yours is included in any of these requests. The site loads no third-party fonts, ads, analytics or social widgets.</p>
+    <p>No audio, transcript, file name or other content of yours is included in any of these requests. The site loads no third-party fonts, ads or social widgets.</p>
 
     <h2>Hosting logs</h2>
     <p>The site is hosted by GitHub Pages. Like any web host, GitHub may process technical information such as IP addresses and request times to deliver the pages and for security, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub’s Privacy Statement</a>. We do not operate servers, do not receive those logs, and cannot link them to any audio or transcript — because none is ever sent.</p>
@@ -97,19 +142,22 @@
     <ul>
       <li>Your audio or video files, or any part of them</li>
       <li>Your transcripts, edits, file names or download history</li>
-      <li>Your name, email address, account or payment details (there is no account and Pro is not on sale)</li>
-      <li>Cookies, advertising identifiers or analytics events</li>
+      <li>Your name or account details (there is no account)</li>
+      <li>Advertising identifiers, ad personalisation data or analytics data collected without consent</li>
     </ul>
 
-    <h2>Your choices</h2>
+    <h2>Your choices and rights</h2>
     <ul>
-      <li><strong>Delete the model cache:</strong> in Chrome/Edge, open DevTools → Application → Storage → Clear site data, or Settings → Site settings → data stored; in Firefox, Settings → Privacy &amp; Security → Cookies and Site Data → Manage Data.</li>
+      <li><strong>Cookie settings:</strong> use the Cookie settings link in the footer to accept or decline analytics at any time; declining stops Analytics measurement immediately.</li>
+      <li><strong>Delete local data:</strong> in Chrome/Edge, open DevTools → Application → Storage → Clear site data, or Settings → Site settings → data stored; in Firefox, Settings → Privacy &amp; Security → Cookies and Site Data → Manage Data. This removes the model cache, the cookie choice and any stored license.</li>
+      <li><strong>Deactivate Pro:</strong> click “Manage license” → “Deactivate this browser” to remove the stored license key from this browser.</li>
       <li><strong>Use it offline:</strong> after the model is cached, the tool keeps working with no network connection.</li>
+      <li><strong>Requests:</strong> if you are in the EEA/UK or another region with data-protection rights, you can contact us via GitHub Issues about access, erasure or objection; we hold no personal data ourselves beyond what your browser stores.</li>
       <li><strong>Don’t use it for</strong> recordings you are not allowed to process on your own device under your own laws and obligations.</li>
     </ul>
 
     <h2>Changes to this policy</h2>
-    <p>If a future version adds something that changes this picture — for example an optional analytics feature or a paid Pro licence — this page will be updated before that feature ships, with a new effective date.</p>
+    <p>If a future version adds something that changes this picture, this page will be updated before that feature ships, with a new effective date.</p>
 
     <h2>Contact</h2>
     <p>Questions about privacy can be opened as an issue on <a href="https://github.com/2chil/WaveOrbit/issues" rel="noopener">GitHub Issues</a>. Please do not include private recordings or personal data in an issue.</p>
@@ -118,11 +166,13 @@
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <div><strong>WaveOrbit</strong> · 100% in your browser. No uploads, no accounts, no tracking.</div>
-    <div class="footer-links"><a href="index.html#tool">Transcribe a file</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/2chil/WaveOrbit" rel="noopener">GitHub</a></div>
+    <div><strong>WaveOrbit</strong> · 100% in your browser. No uploads, no accounts. Analytics only with your consent.</div>
+    <div class="footer-links"><a href="index.html#tool">Transcribe a file</a><a href="index.html#guides">Guides</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/2chil/WaveOrbit" rel="noopener">GitHub</a></div>
+    <div class="footer-network"><span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span><a href="https://snipbg.runlocaltools.com/">SnipBG</a><a href="https://textorbit.runlocaltools.com/">TextOrbit</a><a href="https://signlane.runlocaltools.com/">SignLane</a><a href="https://saveimageas.runlocaltools.com/">Save Image As</a><a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a></div>
     <div class="footer-credits">Whisper (MIT) · <a href="https://github.com/huggingface/transformers.js" rel="noopener">Transformers.js</a> (Apache-2.0) · <a href="https://onnxruntime.ai/docs/tutorials/web/" rel="noopener">ONNX Runtime Web</a> (MIT) · <a href="THIRD_PARTY_LICENSES.md">Licenses</a></div>
   </div>
 </footer>
+<script src="assets/consent.js" defer></script>
 <script>
   var nt = document.getElementById('navToggle'), sn = document.getElementById('siteNav');
   if (nt) nt.addEventListener('click', function () { var o = sn.classList.toggle('open'); nt.setAttribute('aria-expanded', o ? 'true' : 'false'); });
