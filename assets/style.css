@@ -102,7 +102,11 @@ button { cursor: pointer; }
 }
 
 /* ---------- Hero ---------- */
-.hero { padding: 56px 0 30px; }
+.hero { padding: 36px 0 24px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px; }
+.hero-cta a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.hero-answer { margin: 0 0 16px; max-width: 820px; color: var(--text-2); font-size: 0.95rem; }
+.hero-answer strong { color: var(--text); }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
@@ -111,7 +115,7 @@ button { cursor: pointer; }
 .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); }
 .hero h1 { font-size: clamp(2.05rem, 4.6vw, 3.35rem); line-height: 1.12; margin: 20px 0 14px; letter-spacing: -0.03em; }
 .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.lead { font-size: 1.08rem; color: var(--text-2); max-width: 760px; margin: 0 0 20px; }
+.lead { font-size: 1.08rem; color: var(--text-2); max-width: 760px; margin: 0 0 16px; }
 .trust-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600;
@@ -162,6 +166,7 @@ section { scroll-margin-top: 80px; }
 .cmp-table td:first-child { color: var(--text); font-weight: 600; }
 .cmp-table .col-ours { background: rgba(34, 211, 238, 0.06); }
 .cmp-table th.col-ours { color: var(--accent-2); }
+.cmp-table.cmp-pro { min-width: 520px; }
 .yes { color: var(--success); font-weight: 600; }
 .no { color: var(--danger); font-weight: 600; }
 .table-note { color: var(--muted); font-size: 0.78rem; margin: 8px 2px 0; }
@@ -532,7 +537,10 @@ body.pro-active .pro-pill { display: none; }
   .site-nav.open { display: flex; }
   .site-nav a { padding: 10px 12px; }
   .site-nav .nav-cta { margin-left: 0; text-align: center; }
-  .hero { padding: 34px 0 18px; }
+  .hero { padding: 30px 0 16px; }
+  .hero-cta { gap: 8px; margin: 14px 0 10px; }
+  .hero-cta a { flex: 1 1 auto; padding: 11px 14px; font-size: 0.92rem; }
+  .hero-answer { font-size: 0.9rem; margin-bottom: 12px; }
   .lead { font-size: 1rem; }
   .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr; }
   .dropzone { padding: 30px 16px 26px; }

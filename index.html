@@ -185,6 +185,11 @@
       <span class="eyebrow"><span class="dot"></span><span data-i18n="hero_eyebrow">100% On-Device Whisper · Nothing is uploaded</span></span>
       <h1 data-i18n-html="hero_h1">Transcribe audio &amp; video <span class="grad">right in your browser</span></h1>
       <p class="lead" data-i18n="hero_lead">Turn meetings, lectures, interviews and voice memos into timestamped text and SRT/VTT subtitles. Whisper runs on your own device — no upload, no sign-up, no minute limits, no watermark.</p>
+      <div class="hero-cta">
+        <a class="btn-primary" href="#tool" data-i18n="hero_cta_primary">Transcribe a file — free</a>
+        <a class="btn-secondary" href="#pro" data-i18n="hero_cta_secondary">See Pro — $9 once</a>
+      </div>
+      <p class="hero-answer" data-i18n-html="hero_answer"><strong>Free plan:</strong> unlimited single-file transcription with TXT, SRT and VTT export — no account, no watermark. <strong>Pro is $9 once</strong> (not a subscription): 20-file batch + ZIP, Whisper Small, CSV/JSON/DOCX export.</p>
       <div class="trust-row" aria-label="Highlights">
         <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_no_upload">No Uploads</span></span>
         <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_langs">99 Languages</span></span>
@@ -214,7 +219,7 @@
             <div class="drop-actions">
               <button type="button" class="btn-primary" id="chooseFileBtn" data-i18n="drop_choose">Choose file</button>
             </div>
-            <p class="drop-note"><span data-i18n="drop_note">100% processed on your device · No upload · No account</span><br /><span data-i18n="drop_limit">MP3, WAV, M4A, OGG, FLAC, WebM, MP4, MOV · up to 500 MB</span></p>
+            <p class="drop-note"><span data-i18n="drop_note">100% processed on your device · No upload · No account</span><br /><span data-i18n="drop_limit">MP3, WAV, M4A, OGG, FLAC, WebM, MP4, MOV · up to 500 MB</span><br /><span data-i18n="drop_model">First run downloads the Tiny model once (about 45 MB on WebAssembly, 124 MB on WebGPU) — then it is cached and later runs are instant.</span></p>
             <input type="file" id="fileInput" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.oga,.opus,.flac,.webm,.mp4,.mov,.mkv" hidden />
           </div>
           <div class="batch-panel" id="batchPanel" hidden>
@@ -533,6 +538,21 @@
       <div class="kicker" data-i18n="pro_kicker">Pro</div>
       <h2><span data-i18n="pro_title">WaveOrbit Pro</span> <span class="badge-pro" data-i18n="pro_badge">$9 one-time · lifetime license</span></h2>
       <p class="section-lead" data-i18n="pro_lead">One-time $9 lifetime license for heavier workflows. The free tool stays free and unlimited.</p>
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <table class="cmp-table cmp-pro">
+          <thead>
+            <tr><th data-i18n="pro_cmp_head">What you get</th><th data-i18n="pro_cmp_free">Free</th><th class="col-ours" data-i18n="pro_cmp_pro">Pro — $9 once</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-i18n="pro_cmp_r1">Single-file transcription + TXT · SRT · VTT</td><td class="yes" data-i18n="pro_cmp_r1f">Unlimited · no account · no watermark</td><td class="col-ours yes" data-i18n="pro_cmp_r1p">Same — stays free</td></tr>
+            <tr><td data-i18n="pro_cmp_r2">Batch queue + ZIP download</td><td class="no" data-i18n="pro_cmp_r2f">Not included</td><td class="col-ours yes" data-i18n="pro_cmp_r2p">Up to 20 files per run, one ZIP</td></tr>
+            <tr><td data-i18n="pro_cmp_r3">Whisper model</td><td data-i18n="pro_cmp_r3f">Tiny and Base</td><td class="col-ours yes" data-i18n="pro_cmp_r3p">Adds Whisper Small (highest accuracy)</td></tr>
+            <tr><td data-i18n="pro_cmp_r4">Export formats</td><td data-i18n="pro_cmp_r4f">TXT, SRT, VTT + copy text</td><td class="col-ours yes" data-i18n="pro_cmp_r4p">Adds CSV, JSON with timestamps and DOCX</td></tr>
+            <tr><td data-i18n="pro_cmp_r5">Account / sign-up</td><td class="yes" data-i18n="pro_cmp_r5f">Not needed</td><td class="col-ours yes" data-i18n="pro_cmp_r5p">Not needed — license key only</td></tr>
+            <tr><td data-i18n="pro_cmp_r6">Price</td><td class="yes" data-i18n="pro_cmp_r6f">Free forever</td><td class="col-ours yes" data-i18n="pro_cmp_r6p">$9 one time · no subscription</td></tr>
+          </tbody>
+        </table>
+      </div>
       <div class="pro-box">
         <div>
           <ul>
