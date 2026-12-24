@@ -20,7 +20,7 @@ WaveOrbit turns audio and video files into timestamped text and subtitles (TXT, 
   - Structured exports: CSV, JSON with segment timestamps, and DOCX
   - Gumroad license activation modal (`api.gumroad.com/v2/licenses/verify`), stored in `localStorage.waveorbit_pro_license`, re-checked weekly, Deactivate button
 - **Analytics:** GA4 (`G-TGQ2DCW80C`) with Consent Mode v2 (all signals denied by default), bottom cookie banner (`assets/consent.js`, `localStorage.waveorbit_consent`), footer **Cookie settings** link; events `transcribe_start`, `transcribe_complete`, `transcript_export`, `pro_cta_click`, `pro_activate`, `pro_deactivate`, `pro_gate_click`, `batch_start`, `batch_complete`, `zip_download`.
-- **Pages:** `index.html`, 5 long-tail guides (`transcribe-audio-to-text.html`, `mp3-to-text.html`, `video-to-text.html`, `otter-ai-alternative.html`, `korean-audio-to-text.html`), `faq.html` (FAQPage JSON-LD), `about.html`, `privacy.html` (with `#cookies`), `404.html`, `robots.txt`, `sitemap.xml` (9 URLs), `CNAME`, `THIRD_PARTY_LICENSES.md`.
+- **Pages:** `index.html`, 6 long-tail guides (`transcribe-audio-to-text.html`, `mp3-to-text.html`, `video-to-text.html`, `otter-ai-alternative.html`, `korean-audio-to-text.html`, `notta-alternative.html`), `faq.html` (FAQPage JSON-LD), `about.html`, `privacy.html` (with `#cookies`), `404.html`, `robots.txt`, `sitemap.xml` (10 URLs), `CNAME`, `THIRD_PARTY_LICENSES.md`.
 
 ## Tech stack
 
@@ -40,7 +40,7 @@ Everything else on the site is dependency-free HTML, CSS and JavaScript. There i
 ```
 index.html            main tool + landing sections
 transcribe-audio-to-text.html  mp3-to-text.html  video-to-text.html
-otter-ai-alternative.html  korean-audio-to-text.html   long-tail guides
+otter-ai-alternative.html  korean-audio-to-text.html   notta-alternative.html   long-tail guides
 faq.html about.html privacy.html 404.html
 CNAME                 waveorbit.runlocaltools.com
 assets/app.js         UI, i18n (en/ko/ja/es/de), Whisper pipeline, exports, Pro license, batch queue

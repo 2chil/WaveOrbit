@@ -219,6 +219,7 @@ def test_http():
         "mp3-to-text.html": b"MP3 to text",
         "video-to-text.html": b"Video to text",
         "otter-ai-alternative.html": b"Otter.ai alternative",
+        "notta-alternative.html": b"Notta alternative",
         "korean-audio-to-text.html": b"Korean audio to text",
         "robots.txt": f"Sitemap: {BASE}sitemap.xml".encode(),
         "sitemap.xml": f"{BASE}faq.html".encode(),
@@ -252,9 +253,9 @@ def test_http():
     status, sm = http_get(BASE + "sitemap.xml")
     locs = re.findall(r"<loc>(.*?)</loc>", sm.decode("utf-8", "ignore"))
     expected = [BASE, f"{BASE}transcribe-audio-to-text.html", f"{BASE}mp3-to-text.html", f"{BASE}video-to-text.html",
-                f"{BASE}otter-ai-alternative.html", f"{BASE}korean-audio-to-text.html", f"{BASE}faq.html",
+                f"{BASE}otter-ai-alternative.html", f"{BASE}korean-audio-to-text.html", f"{BASE}notta-alternative.html", f"{BASE}faq.html",
                 f"{BASE}about.html", f"{BASE}privacy.html"]
-    check(locs == expected, "live sitemap.xml lists the 9 custom-domain URLs", ", ".join(locs))
+    check(locs == expected, "live sitemap.xml lists the 10 custom-domain URLs", ", ".join(locs))
 
     status, idx = http_get(BASE)
     html = idx.decode("utf-8", "ignore")

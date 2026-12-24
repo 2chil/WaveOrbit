@@ -305,6 +305,7 @@ def test_static_and_seo():
         "mp3-to-text.html": (b"MP3 to text", "text/html"),
         "video-to-text.html": (b"Video to text", "text/html"),
         "otter-ai-alternative.html": (b"Otter.ai alternative", "text/html"),
+        "notta-alternative.html": (b"Notta alternative", "text/html"),
         "korean-audio-to-text.html": (b"Korean audio to text", "text/html"),
         "robots.txt": (b"Sitemap:", "text/plain"),
         "sitemap.xml": (b"<urlset", None),
@@ -357,8 +358,8 @@ def test_static_and_seo():
     for fid in ("modeSingle", "modeBatch", "batchPanel", "batchInput", "batchRun", "batchZip", "batchClear", "modelSmall", "btnDownloadCsv", "btnDownloadJson", "btnDownloadDocx", "proBuyBtn", "proActivateBtn"):
         check(f'id="{fid}"' in index, f"index has #{fid}")
     check("data-open-pro" in index and 'data-pro-buy="section"' in index and 'data-pro-buy="modal"' in index, "Pro CTA attributes wired")
-    check('id="guides"' in index and all(g in index for g in ["transcribe-audio-to-text.html", "mp3-to-text.html", "video-to-text.html", "otter-ai-alternative.html", "korean-audio-to-text.html"]),
-          "Guides section links all 5 long-tail pages")
+    check('id="guides"' in index and all(g in index for g in ["transcribe-audio-to-text.html", "mp3-to-text.html", "video-to-text.html", "otter-ai-alternative.html", "korean-audio-to-text.html", "notta-alternative.html"]),
+          "Guides section links all 6 long-tail pages")
     check("https://runlocaltools.com/" in index and all(h in index for h in ["snipbg.runlocaltools.com", "textorbit.runlocaltools.com", "signlane.runlocaltools.com", "saveimageas.runlocaltools.com", "gridtosheet.runlocaltools.com"]),
           "footer links RunLocalTools hub + 4 sister tools")
     check("assets/consent.js" in index, "index loads assets/consent.js")
@@ -368,7 +369,7 @@ def test_static_and_seo():
     check("huggingface.co" in index and "Network tab" in index, "proof explains Network tab + huggingface.co model download")
     # every HTML page carries the GA + Consent snippet, consent.js and hub footer
     for name in ["index.html", "faq.html", "about.html", "privacy.html", "404.html",
-                 "transcribe-audio-to-text.html", "mp3-to-text.html", "video-to-text.html", "otter-ai-alternative.html", "korean-audio-to-text.html"]:
+                 "transcribe-audio-to-text.html", "mp3-to-text.html", "video-to-text.html", "otter-ai-alternative.html", "korean-audio-to-text.html", "notta-alternative.html"]:
         text = (ROOT / name).read_text(encoding="utf-8")
         ok = (GA_ID in text and "gtag('consent', 'default'" in text and 'src="https://www.googletagmanager.com/gtag/js?id=G-TGQ2DCW80C"' in text
               and 'assets/consent.js' in text and 'href="https://runlocaltools.com/"' in text and "snipbg.runlocaltools.com" in text)
@@ -418,15 +419,15 @@ def test_static_and_seo():
     check(f"Sitemap: {new_base}sitemap.xml" in robots, "robots.txt points to sitemap")
     locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
     expected_locs = [new_base, f"{new_base}transcribe-audio-to-text.html", f"{new_base}mp3-to-text.html", f"{new_base}video-to-text.html",
-                     f"{new_base}otter-ai-alternative.html", f"{new_base}korean-audio-to-text.html", f"{new_base}faq.html",
+                     f"{new_base}otter-ai-alternative.html", f"{new_base}korean-audio-to-text.html", f"{new_base}notta-alternative.html", f"{new_base}faq.html",
                      f"{new_base}about.html", f"{new_base}privacy.html"]
-    check(locs == expected_locs, "sitemap.xml has 9 custom-domain URLs (home + 5 guides + faq/about/privacy)", ", ".join(locs))
+    check(locs == expected_locs, "sitemap.xml has 10 custom-domain URLs (home + 6 guides + faq/about/privacy)", ", ".join(locs))
     check("OpenAI Whisper" in third and "Apache License 2.0" in third and "onnxruntime-web" in third and "MIT" in third and "whisper-small" in third,
           "THIRD_PARTY_LICENSES covers Whisper (incl. Small) / transformers.js / ONNX Runtime Web")
     check(new_base in readme and "python3 -m http.server" in readme and "waveorbit-pro" in readme, "README has live URL + Pro + local run")
 
     # Long-tail pages: unique metadata, JSON-LD graph, CTA, related links
-    guide_pages = ["transcribe-audio-to-text.html", "mp3-to-text.html", "video-to-text.html", "otter-ai-alternative.html", "korean-audio-to-text.html"]
+    guide_pages = ["transcribe-audio-to-text.html", "mp3-to-text.html", "video-to-text.html", "otter-ai-alternative.html", "korean-audio-to-text.html", "notta-alternative.html"]
     titles = set()
     for name in guide_pages:
         text = (ROOT / name).read_text(encoding="utf-8")
@@ -451,9 +452,9 @@ def test_static_and_seo():
               f"{name}: JSON-LD WebPage + Breadcrumb + FAQPage({faq_count}) + SoftwareApplication")
         check('href="index.html#tool"' in text and 'href="index.html#pro"' in text, f"{name}: CTA links to tool + Pro")
         related = [g for g in guide_pages if g != name and f'href="{g}"' in text]
-        check(len(related) == 4, f"{name}: links the other 4 guides as related", str(len(related)))
+        check(len(related) == 5, f"{name}: links the other 5 guides as related", str(len(related)))
         check(text.count('class="faq-item"') == faq_count and faq_count >= 6, f"{name}: visible FAQ matches JSON-LD ({faq_count})")
-    check(len(titles) == 5 and all(t for t in titles), "5 long-tail pages have distinct titles")
+    check(len(titles) == 6 and all(t for t in titles), "6 long-tail pages have distinct titles")
 
     # internal links resolve
     broken = []
