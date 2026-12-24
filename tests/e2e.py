@@ -415,7 +415,7 @@ def test_static_and_seo():
           "privacy #cookies explains GA4 + Consent Mode v2 + consent storage")
     check("waveorbit_pro_license" in privacy and "api.gumroad.com" in privacy and "Gumroad" in privacy, "privacy explains Gumroad license verification + stored license")
     check("huggingface.co" in privacy and "localStorage" in privacy, "privacy lists network destinations + localStorage statement")
-    check('name="robots" content="noindex"' in nf and 'href="index.html#tool"' in nf, "404 page noindex + link back")
+    check('name="robots" content="noindex"' in nf and 'href="/#tool"' in nf, "404 page noindex + link back")
     check(f"Sitemap: {new_base}sitemap.xml" in robots, "robots.txt points to sitemap")
     locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
     expected_locs = [new_base, f"{new_base}transcribe-audio-to-text.html", f"{new_base}mp3-to-text.html", f"{new_base}video-to-text.html",
@@ -450,7 +450,7 @@ def test_static_and_seo():
             pass
         check(ld_valid and "WebPage" in ld_types and "BreadcrumbList" in ld_types and "FAQPage" in ld_types and "SoftwareApplication" in ld_types and faq_count >= 6,
               f"{name}: JSON-LD WebPage + Breadcrumb + FAQPage({faq_count}) + SoftwareApplication")
-        check('href="index.html#tool"' in text and 'href="index.html#pro"' in text, f"{name}: CTA links to tool + Pro")
+        check('href="/#tool"' in text and 'href="/#pro"' in text, f"{name}: CTA links to tool + Pro")
         related = [g for g in guide_pages if g != name and f'href="{g}"' in text]
         check(len(related) == 5, f"{name}: links the other 5 guides as related", str(len(related)))
         check(text.count('class="faq-item"') == faq_count and faq_count >= 6, f"{name}: visible FAQ matches JSON-LD ({faq_count})")
@@ -467,9 +467,9 @@ def test_static_and_seo():
         for anchor in re.findall(r'href="#([A-Za-z0-9_-]+)"', text):
             if name == "index.html" and f'id="{anchor}"' not in index:
                 broken.append(f"{name}#{anchor}")
-        for anchor in re.findall(r'href="index\.html#([A-Za-z0-9_-]+)"', text):
+        for anchor in re.findall(r'href="/#([A-Za-z0-9_-]+)"', text):
             if f'id="{anchor}"' not in index:
-                broken.append(f"{name}->index#{anchor}")
+                broken.append(f"{name}->/#{anchor}")
         for anchor in re.findall(r'href="privacy\.html#([A-Za-z0-9_-]+)"', text):
             if f'id="{anchor}"' not in privacy:
                 broken.append(f"{name}->privacy#{anchor}")

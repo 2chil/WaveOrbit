@@ -248,7 +248,7 @@ def test_http():
 
     status, body = http_get(BASE + "does-not-exist-waveorbit.html")
     text = body.decode("utf-8", "ignore")
-    check(status == 404 and "404" in text and "index.html#tool" in text and GA_ID in text, "missing URL → custom 404 with GA/consent snippet", f"status={status}")
+    check(status == 404 and "404" in text and "/#tool" in text and GA_ID in text, "missing URL → custom 404 with GA/consent snippet", f"status={status}")
 
     status, sm = http_get(BASE + "sitemap.xml")
     locs = re.findall(r"<loc>(.*?)</loc>", sm.decode("utf-8", "ignore"))
