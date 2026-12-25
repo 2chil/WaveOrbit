@@ -132,8 +132,8 @@ const WHISPER_LANGS = [
 
 const I18N = {
   en: {
-    meta_title: 'WaveOrbit — Free Local Audio & Video Transcription in Your Browser (No Upload)',
-    meta_desc: 'Transcribe audio and video to text and SRT/VTT subtitles with Whisper running 100% in your browser. No upload, no sign-up, no minute limits, no watermark. 99 languages.',
+    meta_title: 'WaveOrbit — Free Local Audio & Video Transcription (No Upload)',
+    meta_desc: 'Transcribe audio and video to text and SRT/VTT subtitles with Whisper in your browser. 99 languages, no upload, no sign-up, no watermark, no minute limits.',
     nav_how: 'How it works', nav_why: 'Why WaveOrbit', nav_pro: 'Pro', nav_faq: 'FAQ', nav_about: 'About', nav_privacy: 'Privacy', nav_open: 'Transcribe a file', lang_label: 'Language', nav_menu: 'Open menu',
     hero_eyebrow: '100% On-Device Whisper · Nothing is uploaded',
     hero_h1: 'Transcribe audio &amp; video <span class="grad">right in your browser</span>',

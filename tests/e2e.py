@@ -484,7 +484,7 @@ async def test_initial(pw, ctx, page):
     section("B. Initial load (en, WebAssembly forced)")
     await page.goto(BASE_URL + "index.html", wait_until="load")
     await page.wait_for_function("document.querySelectorAll('#langSelectVoice option').length === 100", timeout=15000)
-    check(await page.title() == "WaveOrbit — Free Local Audio & Video Transcription in Your Browser (No Upload)", "title")
+    check(await page.title() == "WaveOrbit — Free Local Audio & Video Transcription (No Upload)", "title")
     check(await page.evaluate("document.documentElement.lang") == "en", "html lang en")
     h1 = await page.inner_text("h1")
     check("Transcribe audio & video" in h1 and "right in your browser" in h1, "hero h1", h1)

@@ -325,7 +325,7 @@ async def main():
         section("B. Live page load, Consent Mode v2 + cookie banner (en, WASM forced)")
         await page.goto(BASE, wait_until="load")
         await page.wait_for_function("document.querySelectorAll('#langSelectVoice option').length === 100", timeout=20000)
-        check(await page.title() == "WaveOrbit — Free Local Audio & Video Transcription in Your Browser (No Upload)", "live title")
+        check(await page.title() == "WaveOrbit — Free Local Audio & Video Transcription (No Upload)", "live title")
         check("right in your browser" in await page.inner_text("h1"), "live hero h1")
         check("WebAssembly" in await page.inner_text("#engineLine"), "engine line shows WebAssembly", await page.inner_text("#engineLine"))
         check(await page.evaluate("document.querySelectorAll('#langSelectVoice option').length") == 100, "100 voice-language options")
